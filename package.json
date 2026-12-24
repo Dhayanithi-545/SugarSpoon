@@ -1,0 +1,13 @@
+{
+  "name": "sugar-spoons",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scan a packet and see its sugar as teaspoons. Only used for running tests; the app itself has no build step.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tests/server.mjs",
+    "test": "node --test tests/sugar.test.mjs",
+    "test:e2e": "node --test --test-concurrency=1 tests/app.test.mjs"
+  }
+}
