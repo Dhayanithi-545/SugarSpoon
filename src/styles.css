@@ -248,8 +248,7 @@ main { flex: 1; outline: none; min-width: 0; }
 
 .empty { color: var(--color-muted); }
 .empty-art { display: flex; margin: var(--space-2xs) 0 var(--space-xs); }
-.empty-art .spoon { width: 26px; height: 72px; transform: rotate(-18deg); }
-.empty-art .spoon .bowl { fill: var(--color-paper-3); }
+.empty-art .spoon { width: 26px; height: 78px; transform: rotate(-18deg); }
 .empty-line { color: var(--color-muted); margin-top: var(--space-sm); }
 
 .badges { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
@@ -289,7 +288,7 @@ main { flex: 1; outline: none; min-width: 0; }
   background: radial-gradient(var(--color-dot) var(--halftone-dot), transparent calc(var(--halftone-dot) + 0.5px)) 0 0 / var(--halftone-size) var(--halftone-size);
 }
 .hero-art.halftone::before { mask: linear-gradient(110deg, transparent 55%, var(--color-ink) 100%); opacity: 0.55; }
-.hero-art .spoon { width: 36px; height: 99px; }
+.hero-art .spoon { width: 36px; height: 108px; }
 .hero-art .spoon:nth-child(1) { transform: rotate(-10deg); }
 .hero-art .spoon:nth-child(3) { transform: rotate(10deg); }
 .hero-title { font-size: clamp(2rem, 1.3rem + 4vw, 3.25rem); max-width: 14ch; margin: var(--space-xs) 0 0; }
@@ -301,7 +300,7 @@ main { flex: 1; outline: none; min-width: 0; }
   .home { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: start; }
   .hero { position: sticky; top: var(--space-md); }
   .hero-art { height: 220px; }
-  .hero-art .spoon { width: 48px; height: 132px; }
+  .hero-art .spoon { width: 46px; height: 138px; }
 }
 
 .search-label { display: block; font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-xs); }
@@ -370,10 +369,12 @@ input[aria-invalid='true'] { border-color: var(--color-error); border-width: 2px
 /* ---------------------------------------------------------------- The spoon well (signature) */
 
 .tray {
-  background: var(--color-well);
-  border: var(--rule-bar) solid var(--color-ink);
+  background: radial-gradient(120% 90% at 50% 0%, var(--color-well-glow), var(--color-well) 70%);
+  border-radius: var(--radius-card);
   padding: var(--space-lg) var(--space-sm) var(--space-md);
 }
+.pour-host { position: relative; }
+.pour-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .spoons {
   display: flex;
   flex-wrap: wrap;
@@ -381,54 +382,66 @@ input[aria-invalid='true'] { border-color: var(--color-error); border-width: 2px
   align-items: flex-end;
   gap: var(--space-xs) var(--space-sm);
 }
-.spoon { overflow: visible; display: block; flex: none; }
-.spoon .metal { fill: var(--color-metal); }
-.spoon .bowl { fill: var(--color-bowl); }
-.spoon .shine { fill: none; stroke: var(--color-metal-hi); stroke-width: 1.6; stroke-linecap: round; opacity: 0.85; }
-.spoon .sugar-fill { fill: var(--color-sugar); }
-.spoon .sugar-heap { fill: var(--color-sugar); opacity: 0.8; }
-.grain-dot { fill: var(--color-grain); }
-.spoon .grain { fill: var(--color-sugar); opacity: 0; }
 
-.sz-xl .spoon { width: 50px; height: 138px; }
-.sz-l .spoon { width: 40px; height: 110px; }
-.sz-m .spoon { width: 28px; height: 77px; }
-.sz-s .spoon { width: 20px; height: 55px; }
+/* Steel, bowl depth, sugar and crystals (stops and facets read the tokens) */
+.st-1 { stop-color: var(--color-steel-1); }
+.st-2 { stop-color: var(--color-steel-2); }
+.st-3 { stop-color: var(--color-steel-3); }
+.bw-1 { stop-color: var(--color-bowl-1); }
+.bw-2 { stop-color: var(--color-bowl-2); }
+.bw-3 { stop-color: var(--color-bowl-3); }
+.su-1 { stop-color: var(--color-sugar-1); }
+.su-2 { stop-color: var(--color-sugar-2); }
+.su-3 { stop-color: var(--color-sugar-3); }
+.facet { fill: var(--color-facet); }
+.facet-shade { fill: var(--color-facet-shade); }
+
+.spoon { overflow: visible; display: block; flex: none; }
+.spoon .spoon-shadow { fill: var(--color-spoon-shadow); }
+.spoon .steel { fill: url(#ss-steel); }
+.spoon .bowl { fill: url(#ss-bowl-depth); }
+.spoon .shine { fill: none; stroke: var(--color-steel-shine); stroke-width: 1.4; stroke-linecap: round; opacity: 0.9; }
+.spoon .shine.thin { stroke-width: 0.9; opacity: 0.75; }
+.spoon .sugar { transform-box: fill-box; transform-origin: 50% 100%; }
+.spoon .sugar-body { fill: url(#ss-sugar); }
+.spoon .sugar-crystals { fill: url(#ss-crystals); }
+.spoon .sugar-crystals-2 { fill: url(#ss-crystals-2); }
+.spoon .sugar-rim { fill: none; stroke: var(--color-sugar-3); stroke-width: 2.2; opacity: 0.55; }
+.spoon .sugar-top { fill: var(--color-sugar-1); opacity: 0.85; }
+.spoon .sugar-light { fill: var(--color-sugar-1); opacity: 0.45; }
+.spoon .twinkle { fill: var(--color-facet); opacity: 0.8; transform-box: fill-box; transform-origin: center; }
+
+/* The pour: JS moves each spoon from empty to filling to full (src/pour.ts) */
+[data-pour='on'] .spoon[data-state='empty'] .sugar { transform: scaleY(0); }
+[data-pour='on'] .spoon:not([data-state='full']) .twinkle { opacity: 0; }
+.spoon[data-state='filling'] .sugar { animation: heap-up 520ms var(--ease-out) both; }
+[data-pour='on'] .spoon[data-state='full'] .twinkle { animation: glint 900ms var(--ease-out) both; }
+@keyframes heap-up {
+  0% { transform: scaleY(0); }
+  80% { transform: scaleY(1.04); }
+  100% { transform: scaleY(1); }
+}
+@keyframes glint {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.35) rotate(20deg); }
+  100% { opacity: 0.8; transform: scale(1) rotate(0deg); }
+}
+
+.sz-xl .spoon { width: 48px; height: 144px; }
+.sz-l .spoon { width: 38px; height: 114px; }
+.sz-m .spoon { width: 27px; height: 81px; }
+.sz-s .spoon { width: 19px; height: 57px; }
 .sz-s { gap: var(--space-xs) var(--space-2xs); }
 @media (max-width: 22rem) {
-  .sz-xl .spoon { width: 42px; height: 116px; }
-  .sz-l .spoon { width: 34px; height: 94px; }
+  .sz-xl .spoon { width: 40px; height: 120px; }
+  .sz-l .spoon { width: 32px; height: 96px; }
 }
 
-/* The pour: a stream of grains falls, the bowl fills from the handle end, the spoon settles. */
-.pour { animation: settle var(--dur-long) var(--ease-out) both; animation-delay: calc((var(--delay, 0) + var(--i, 0)) * 110ms + 620ms); }
-.pour .sugar {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: fill-up 520ms var(--ease-out) both;
-  animation-delay: calc((var(--delay, 0) + var(--i, 0)) * 110ms + 300ms);
-}
-.pour .grain {
-  animation: drop 560ms var(--ease-in) both;
-  animation-delay: calc((var(--delay, 0) + var(--i, 0)) * 110ms + var(--g, 0) * 40ms);
-}
-@keyframes fill-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes drop {
-  0% { transform: translateY(-56px); opacity: 0; }
-  15% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translateY(0); opacity: 0; }
-}
-@keyframes settle {
-  0% { transform: translateY(0); }
-  40% { transform: translateY(3px); }
-  100% { transform: translateY(0); }
-}
-
-/* The WHO line: a solid spot bar between spoons, numbered */
+/* The WHO line: a soft tomato bar between spoons, numbered */
 .mark {
   align-self: stretch;
-  width: var(--rule-bar);
+  width: 3px;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   margin: calc(-1 * var(--space-xs)) var(--space-2xs) 0;
   position: relative;
@@ -445,17 +458,17 @@ input[aria-invalid='true'] { border-color: var(--color-error); border-width: 2px
   font: 700 var(--text-sm) / 26px var(--font-body);
   text-align: center;
 }
-.more { color: var(--color-sugar); text-align: center; font-weight: 700; margin: var(--space-sm) 0 0; }
+.more { color: var(--color-sugar-1); text-align: center; font-weight: 700; margin: var(--space-sm) 0 0; }
 
 .key {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   margin: var(--space-2xs) 0 var(--space-md);
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-ink);
 }
-.key .spoon { width: 14px; height: 38px; transform: rotate(30deg); }
+.key .spoon { width: 16px; height: 48px; transform: rotate(30deg); }
 .key strong { color: var(--color-accent-deep); }
 
 /* ---------------------------------------------------------------- Result */
@@ -854,7 +867,7 @@ details[open] p { border-left: var(--rule-bar) solid var(--color-ink); padding: 
 /* ---------------------------------------------------------------- Motion off */
 
 @media (prefers-reduced-motion: reduce) {
-  .pour .grain { display: none; }
-  .pour, .pour .sugar, .bar, .screen { animation: none; }
+  .spoon .sugar, .spoon .twinkle, .bar, .screen { animation: none !important; transform: none; }
+  .pour-canvas { display: none; }
   .viewfinder.live .laser { animation: none; transform: translateY(32cqh); }
 }

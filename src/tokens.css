@@ -43,10 +43,10 @@
   --color-bowl-2: oklch(66% 0.012 250);
   --color-bowl-3: oklch(40% 0.014 250);
   --color-sugar-1: oklch(99.4% 0.004 95);
-  --color-sugar-2: oklch(96.5% 0.018 92);
-  --color-sugar-3: oklch(87% 0.034 86);
+  --color-sugar-2: oklch(97.6% 0.01 92);
+  --color-sugar-3: oklch(89% 0.026 86);
   --color-facet: oklch(99.4% 0.004 95 / 0.95);
-  --color-facet-shade: oklch(78% 0.03 80 / 0.5);
+  --color-facet-shade: oklch(80% 0.025 80 / 0.42);
   --color-spoon-shadow: oklch(8% 0.02 40 / 0.5);
   --color-well-glow: oklch(34% 0.045 40);
   --color-camera: oklch(12% 0.01 40);

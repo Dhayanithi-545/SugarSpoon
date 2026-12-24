@@ -21,7 +21,7 @@ export function Today() {
       {!ready ? null : todays.length === 0 ? (
         <section className="card empty">
           <div className="empty-art" aria-hidden="true">
-            <Spoon fill={0} animate={false} />
+            <Spoon fill={0} />
           </div>
           <p><strong>Nothing logged today.</strong></p>
           <p>Scan something and tap <strong>“I had this”</strong> to add it here.</p>

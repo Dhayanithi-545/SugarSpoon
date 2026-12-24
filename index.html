@@ -12,16 +12,45 @@
     <link rel="apple-touch-icon" href="icon-192.png">
   </head>
   <body>
-    <!-- Shared shapes for every spoon drawing on the page -->
+    <!-- Shared shapes, steel and sugar for every spoon drawing on the page (colours come from CSS tokens) -->
     <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
       <defs>
+        <path id="ss-bowl-shape" d="M20 2.5 C30.5 2.5 35.5 12.5 34.6 25 C33.8 36.5 27.6 45 20 45 C12.4 45 6.2 36.5 5.4 25 C4.5 12.5 9.5 2.5 20 2.5 Z"/>
+        <path id="ss-handle-shape" d="M17.8 43.5 C18.6 50 18.7 57 18.3 64 C17.9 76 15.8 92 15.2 104 C14.8 112.5 17.2 117.5 20 117.5 C22.8 117.5 25.2 112.5 24.8 104 C24.2 92 22.1 76 21.7 64 C21.3 57 21.4 50 22.2 43.5 Z"/>
         <clipPath id="ss-bowl" clipPathUnits="userSpaceOnUse">
-          <ellipse cx="20" cy="26" rx="13.5" ry="19.5"/>
+          <path d="M20 6 C28.3 6 32 14 31.3 25 C30.6 34.6 25.6 41.4 20 41.4 C14.4 41.4 9.4 34.6 8.7 25 C8 14 11.7 6 20 6 Z"/>
         </clipPath>
-        <pattern id="ss-grain" width="5" height="5" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.55" class="grain-dot"/>
-          <circle cx="3.6" cy="2.8" r="0.45" class="grain-dot"/>
-          <circle cx="1.8" cy="4.3" r="0.4" class="grain-dot"/>
+        <linearGradient id="ss-steel" x1="0" x2="1" y1="0" y2="0.15">
+          <stop offset="0" class="st-1"/>
+          <stop offset="0.32" class="st-3"/>
+          <stop offset="0.5" class="st-2"/>
+          <stop offset="0.78" class="st-3"/>
+          <stop offset="1" class="st-1"/>
+        </linearGradient>
+        <radialGradient id="ss-bowl-depth" cx="0.4" cy="0.36" r="0.75">
+          <stop offset="0" class="bw-1"/>
+          <stop offset="0.55" class="bw-2"/>
+          <stop offset="1" class="bw-3"/>
+        </radialGradient>
+        <radialGradient id="ss-sugar" cx="0.4" cy="0.3" r="0.85">
+          <stop offset="0" class="su-1"/>
+          <stop offset="0.6" class="su-2"/>
+          <stop offset="1" class="su-3"/>
+        </radialGradient>
+        <pattern id="ss-crystals" width="7" height="7" patternUnits="userSpaceOnUse">
+          <path d="M1 0.6 L2 1.1 L1.5 2.2 L0.4 1.6Z" class="facet"/>
+          <path d="M4.6 2.4 L5.8 2.9 L5.3 4.1 L4.1 3.5Z" class="facet-shade"/>
+          <path d="M3.4 0.3 L4.1 0.7 L3.7 1.4 L3 1Z" class="facet"/>
+          <path d="M0.9 4.4 L1.9 4.9 L1.4 5.9 L0.5 5.3Z" class="facet-shade"/>
+          <path d="M3.2 5.2 L3.9 5.5 L3.6 6.3 L2.9 6Z" class="facet"/>
+          <path d="M5.9 5.6 L6.6 6 L6.2 6.7 L5.6 6.3Z" class="facet-shade"/>
+          <path d="M2.4 2.9 L2.9 3.2 L2.6 3.7 L2.1 3.4Z" class="facet"/>
+        </pattern>
+        <pattern id="ss-crystals-2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(37) translate(1.3 2.1)">
+          <path d="M1.5 1.2 L2.6 1.6 L2.2 2.7 L1.1 2.3Z" class="facet-shade"/>
+          <path d="M6 3.5 L6.8 3.9 L6.4 4.7 L5.6 4.3Z" class="facet"/>
+          <path d="M3.5 6.6 L4.5 7 L4.1 8 L3.1 7.6Z" class="facet"/>
+          <path d="M7.4 7.4 L8 7.7 L7.7 8.3 L7.1 8Z" class="facet-shade"/>
         </pattern>
       </defs>
     </svg>

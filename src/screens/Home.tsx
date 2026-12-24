@@ -3,7 +3,7 @@ import { store } from '../db';
 import { go, productLink, useSaved, useToast } from '../hooks';
 import { buzz, scanPhoto } from '../scan';
 import { dayKey, spoonWords } from '../sugar';
-import { Spoon } from '../components/Spoon';
+import { PourGroup, Spoon } from '../components/Spoon';
 import { RecentList, SearchBox } from '../components/Search';
 import { GuessSwitch } from '../components/GuessSwitch';
 
@@ -40,11 +40,7 @@ export function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <div className="hero-art halftone" aria-hidden="true">
-          <Spoon fill={1} index={0} />
-          <Spoon fill={1} index={1} />
-          <Spoon fill={0.5} index={2} />
-        </div>
+        <PourGroup className="hero-art" fills={[1, 1, 0.5]} />
         <h1 className="hero-title" tabIndex={-1}>
           How much sugar is in it?
         </h1>
@@ -86,7 +82,7 @@ export function Home() {
         ) : (
           <div className="empty">
             <div className="empty-art" aria-hidden="true">
-              <Spoon fill={0} animate={false} />
+              <Spoon fill={0} />
             </div>
             <p>Products you look at will show here, and they’ll open even without internet.</p>
           </div>

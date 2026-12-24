@@ -38,3 +38,23 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.screenshot({ path: `${dir}/scan-${scheme}.png` });
   });
 }
+
+test('spoon detail and a frame of the pour', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await mockOff(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`./#/p/${CODES.biscuit}`);
+  const pack = page.locator('.amount', { hasText: 'Whole pack' }).locator('.tray');
+  await expect(pack).toBeVisible();
+  await page.waitForTimeout(300);
+  await pack.screenshot({ path: `${dir}/detail-tray.png` });
+  // A frame in the middle of the pour (motion allowed)
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(`./#/p/${CODES.drink}`);
+  const bottle = page.locator('.amount', { hasText: 'Whole bottle' }).locator('.tray');
+  await expect(bottle).toBeVisible();
+  await page.waitForTimeout(650);
+  await bottle.screenshot({ path: `${dir}/detail-pour.png` });
+  await context.close();
+});
