@@ -65,3 +65,23 @@ test('own Groq key: key check, request shape and answer parsing', async () => {
   assert.equal(parseGroqAnswer(answer('{broken')), null);
   assert.equal(parseGroqAnswer({}), null);
 });
+
+test('gateway answer is unwrapped; only real outages switch it off', async () => {
+  const { unwrapGatewayAnswer, gatewayDown, readingToForm } = await import('../../src/labelRead');
+  const wrapped = {
+    ok: true,
+    data: { sugars_per_100: 25.5, added_sugars_per_100: null, unit: 'g', serving_size: 15, pack_size: 45, product_name: 'TEST Biscuit', confidence: 'high', notes: null },
+    meta: { ai_generated: true, provider: 'groq', model: 'test-model', cached: false, request_id: 'test-1' },
+  };
+  const u = unwrapGatewayAnswer(wrapped);
+  assert.equal(u.ok, true);
+  assert.equal(readingToForm(u.ok ? u.reading : null)!.form.sugar, '25.5');
+  assert.deepEqual(unwrapGatewayAnswer({ ok: false, error: { code: 'rate_limited', message: 'slow down' } }), { ok: false, code: 'rate_limited' });
+  assert.deepEqual(unwrapGatewayAnswer({ sugars_per_100: 3 }), { ok: false, code: 'bad_response' });
+  assert.deepEqual(unwrapGatewayAnswer(null), { ok: false, code: 'bad_response' });
+  assert.equal(gatewayDown(null), true);
+  assert.equal(gatewayDown(503), true);
+  assert.equal(gatewayDown(404), true);
+  assert.equal(gatewayDown(429), false);
+  assert.equal(gatewayDown(400), false);
+});

@@ -153,3 +153,23 @@ export function parseGroqAnswer(data: unknown): unknown {
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// The app's reader (sugar-label gateway) wraps its answer:
+//   { ok: true, data: { sugars_per_100, ... }, meta: { ai_generated, provider, model, cached, request_id } }
+//   { ok: false, error: { code, message } }   (with a 4xx/5xx status)
+
+export type GatewayAnswer = { ok: true; reading: unknown } | { ok: false; code: string };
+
+export function unwrapGatewayAnswer(body: unknown): GatewayAnswer {
+  if (!body || typeof body !== 'object') return { ok: false, code: 'bad_response' };
+  const b = body as { ok?: unknown; data?: unknown; error?: { code?: unknown } };
+  if (b.ok === true && b.data && typeof b.data === 'object') return { ok: true, reading: b.data };
+  if (b.ok === false) return { ok: false, code: String(b.error?.code || 'error') };
+  return { ok: false, code: 'bad_response' };
+}
+
+/** Which gateway failures mean "stop offering it": network errors, 404 and 5xx. 429 and other 4xx are not. */
+export function gatewayDown(status: number | null): boolean {
+  return status === null || status === 404 || status >= 500;
+}

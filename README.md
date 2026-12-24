@@ -99,11 +99,13 @@ Open Food Facts is the source of truth. Many Indian products are still missing f
 ## Read the label with a photo (how it works)
 
 1. The photo is shrunk and compressed on the phone to a JPEG of at most 1.5 MB.
-2. It is sent as `{ "image": "<base64>" }` to a small server function,
+2. It is sent as `{ "image": "data:image/jpeg;base64,..." }` to a small server function,
    `${VITE_SUPABASE_URL}/functions/v1/sugar-label` (a Supabase Edge Function that uses a vision model on Groq), with the
-   public *publishable* key in the `apikey` and `Authorization` headers.
-3. It answers `{ sugars_per_100, added_sugars_per_100, unit, serving_size, pack_size, product_name, confidence, notes }`,
-   with `null` for anything it couldn't read.
+   public *publishable* key in the `apikey` header (and as the `Authorization` bearer).
+3. It answers `{ ok: true, data: { sugars_per_100, added_sugars_per_100, unit, serving_size, pack_size, product_name,
+   confidence, notes }, meta: { ai_generated, provider, model, cached, request_id } }`, with `null` for anything it
+   couldn't read. Errors come back as `{ ok: false, error: { code, message } }` with a 4xx or 5xx status. Too many reads
+   (429) shows "try again in a minute" and keeps the button; only a network error, 404 or 5xx hides it for the visit.
 4. The app checks every value (sugar 0–100, added not above total, serving not above pack) and drops anything impossible.
    It only **prefills** the form; nothing is saved until you check the numbers and confirm.
 

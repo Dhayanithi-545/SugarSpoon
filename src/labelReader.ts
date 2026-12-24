@@ -3,8 +3,8 @@
 // own Groq key (kept on this phone only) calling Groq directly.
 import { store } from './db';
 import {
-  GROQ_URL, MAX_IMAGE_BYTES, base64Bytes, groqRequestBody, parseGroqAnswer, readerConfig, readingToForm,
-  type LabelReading,
+  GROQ_URL, MAX_IMAGE_BYTES, base64Bytes, gatewayDown, groqRequestBody, parseGroqAnswer, readerConfig, readingToForm,
+  unwrapGatewayAnswer, type LabelReading,
 } from './labelRead';
 
 const gateway = readerConfig(import.meta.env as Record<string, unknown>);
@@ -70,13 +70,14 @@ export async function compressPhoto(file: Blob): Promise<string> {
 
 export type ReadResult =
   | { ok: true; reading: LabelReading }
-  | { ok: false; reason: 'unreadable' | 'failed' | 'offline' | 'badkey' };
+  | { ok: false; reason: 'unreadable' | 'failed' | 'offline' | 'badkey' | 'busy' };
 
 export const readProblemText = {
   unreadable: "We couldn't find the sugar numbers in that photo. Try a sharp, close photo of the nutrition table, or type them.",
   failed: "Sorry, reading the photo didn't work. Please type the numbers from the label.",
   offline: "You're offline. Please type the numbers from the label.",
   badkey: "Groq didn't accept your key. Check it in About, or type the numbers from the label.",
+  busy: 'Too many label reads right now, try again in a minute.',
 };
 
 class HttpError extends Error {
@@ -98,6 +99,9 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
     });
     if (!res.ok) throw new HttpError(res.status);
     return await res.json();
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    throw new HttpError(0); // network error, timeout or unreadable body
   } finally {
     clearTimeout(timer);
   }
@@ -116,10 +120,20 @@ export async function readLabelPhoto(file: Blob): Promise<ReadResult> {
 
   if (gateway && !gatewayBroken) {
     try {
-      const data = await postJson(gateway.url, { apikey: gateway.key, Authorization: `Bearer ${gateway.key}` }, { image });
-      const reading = readingToForm(data);
+      const body = await postJson(
+        gateway.url,
+        { apikey: gateway.key, Authorization: `Bearer ${gateway.key}` },
+        { image: `data:image/jpeg;base64,${image}` },
+      );
+      const answer = unwrapGatewayAnswer(body);
+      if (!answer.ok) return { ok: false, reason: answer.code === 'rate_limited' ? 'busy' : 'failed' };
+      const reading = readingToForm(answer.reading);
       return reading ? { ok: true, reading } : { ok: false, reason: 'unreadable' };
-    } catch {
+    } catch (e) {
+      const status = e instanceof HttpError && e.status > 0 ? e.status : null;
+      if (status === 429) return { ok: false, reason: 'busy' };
+      if (!gatewayDown(status)) return { ok: false, reason: 'failed' };
+      // A real outage: stop offering the app's reader for this visit.
       gatewayBroken = true;
       notify();
       if (!ownKey || ownKeyBroken) return { ok: false, reason: 'failed' };
