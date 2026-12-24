@@ -36,6 +36,8 @@ are missing. Sugar Spoons does one job: show the sugar as spoons, clearly, for f
   and stays on your phone.
 - **Guess first game** (switch on Home or About): guess the spoons before they are shown.
 - **Works offline** and **installs** like an app (PWA). Anything you've looked at opens without internet.
+- A warm "back of the pack" print look (cream paper, brown-black ink, one tomato-red spot, spoons in dark ink wells),
+  designed with the Hallmark design skill. Phone-first, from a 320 px phone to a wide desktop screen.
 - Light and dark mode, big touch targets, works on a 320 px wide phone, screen-reader labels on every picture,
   and less motion when the phone asks for it.
 
@@ -155,6 +157,8 @@ More research notes are in [RESEARCH.md](RESEARCH.md); decisions are in [PLAN.md
 - Barcode reading on phones without a built-in scanner: [barcode-detector](https://github.com/Sec-ant/barcode-detector)
   and zxing-wasm (MIT). The reader file is served from this site, not a CDN.
 - Built with React, Vite, TypeScript, Dexie (IndexedDB) and Workbox (via vite-plugin-pwa).
+- Fonts: [Ultra](https://fonts.google.com/specimen/Ultra) and [Chivo](https://fonts.google.com/specimen/Chivo) (SIL Open Font
+  Licence), served from this site via @fontsource so nothing is fetched from a font server.
 - This project's code: MIT, see [LICENSE](LICENSE).
 
 ## Privacy

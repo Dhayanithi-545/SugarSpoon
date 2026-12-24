@@ -97,6 +97,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState('');
   const [key, setKey] = useState(0);
   const timer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const clear = () => setMsg('');
+    window.addEventListener('hashchange', clear);
+    return () => window.removeEventListener('hashchange', clear);
+  }, []);
   const show = useCallback((m: string) => {
     setMsg(m);
     setKey((k) => k + 1);

@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "halftone",
+  "axes": "light/slab-serif/warm",
+  "nav": "top bar, wordmark and two links (kept)",
+  "footer": "ruled strip: data credit, not medical advice, about",
+  "imagery": "product photos from Open Food Facts on the result screen only",
+  "photos": [],
+  "signature": "the spoon well: white sugar in steel spoons in an ink well, About N spoons in Ultra with the number in the spot",
+  "sections": [
+   "home",
+   "result",
+   "scan",
+   "add",
+   "compare",
+   "today",
+   "about"
+  ],
+  "waived": [
+   "28b",
+   "39b"
+  ],
+  "prompt": "Sugar Spoons: scan a packaged food, see its sugar as teaspoons filling up; for Indian families, kids and grandparents",
+  "date": "2026-12-24"
+ }
+]

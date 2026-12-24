@@ -23,7 +23,7 @@ Scan a packet and see its sugar as teaspoons filling up. One look should explain
 | **Stopping wrong entries.** Typed values are checked (sugar per 100 g between 0 and 100, added sugar not above total, serving not above pack, barcode check digit valid). | Catches typing slips before they are saved. |
 | **Barcode scanning uses the phone's built-in scanner when it has one, otherwise a small open-source scanner (`barcode-detector` 3.2.6 + zxing-wasm, MIT, served from our own site) loads only when needed.** There is also "Scan from a photo". Torch button and a buzz on success where supported. | Chrome on Android has a built-in scanner. iPhone Safari does not, so it needs the fallback. A photo works even when the live camera is hard to use. |
 | **No accounts, no tracking, no ads. AI only for one optional button: "Read the label with a photo"** (owner request; Supabase Edge Function + Groq vision). | Typing numbers from a label is the slowest step for missing products. The reader only prefills the form: every value is marked "Read by AI — please check", impossible values are dropped, the person must confirm, and the entry stays private and "not checked". Hidden if not configured or if it fails. Optional "Use my own Groq key" in About (kept on this phone only) calls Groq directly (`qwen/qwen3.8-27b`). Shared Supabase project: no tables for this app (future ones use `ss_`). |
-| **System fonts only.** | Fast, works offline, and sends no requests to font servers. |
+| **Self-hosted Ultra + Chivo (Halftone theme), no font CDN.** | Changed from system fonts in the Hallmark redesign. About 61 KB, precached by the service worker, so it still works offline and sends no requests to font servers. |
 | **Show the OFF front photo (CC BY-SA, credited) and Nutri-Score / NOVA when OFF has them**, labelled as OFF data. | Lets people check it's the right pack; extra context from the same open source. Not drawn on the share card. |
 
 ## Improvements chosen (beyond the brief)
@@ -45,7 +45,7 @@ Rejected for now (see RESEARCH.md for reasons): lower-sugar swaps, saving label 
 - `src/labelRead.ts` (pure, unit tested), `src/labelReader.ts`, `src/components/LabelPhoto.tsx`: read the label with a photo
 - `src/share.ts`: the share picture (canvas)
 - `src/App.tsx`, `src/hooks.tsx`, `src/screens/*`, `src/components/*`: screens and parts
-- `src/styles.css`: look and feel
+- `src/styles.css`, `src/tokens.css`, `src/base.css`: look and feel (Hallmark Halftone theme; every colour and font is a token)
 - `public/`: icons
 - `vite.config.ts`: build, PWA (manifest + service worker), CSP
 - `tests/unit/`: Vitest; `tests/e2e/`: Playwright with labelled test data
@@ -67,7 +67,26 @@ Rejected for now (see RESEARCH.md for reasons): lower-sugar swaps, saving label 
 - [x] Move to React + TypeScript + Vite, Dexie, Workbox, GitHub Actions
 - [x] Read the label with a photo (AI prefill, must confirm)
 - [x] Optional own Groq key, kept on this phone only
+- [x] Hallmark redesign (Halftone), phone-first and responsive
 - [x] Live demo on GitHub Pages: https://dhayanithi-545.github.io/SugarSpoon/
+
+## Design: Hallmark redesign (Dec 2026)
+
+The owner asked for a full Hallmark `redesign` (app scope). Content, routes, data flow and every test hook were kept; the system and the composition changed.
+
+**Hallmark · v2.0.0**
+
+- **Redesign** · full · app scope · 7 screens (#/, #/p/{code}, #/scan, #/add, #/compare, #/today, #/about)
+- **Before** · Floor 80 FAIL · Reflex 72 · warm but generic: rounded cards with soft shadows, literal colours and pure white, tracked-caps labels, `overflow-x: hidden`, height/top animations, dashes and middle-dot meta in copy; the spoon tray and the 10-second read were right and stay
+- **Keeps** · every link (33/33), field (9/9), handler (38/38) and figure (14/14) · all copy except the lines below · the spoon drawing and the pour · dark mode · live Open Food Facts data
+- **Files** · edit: src/styles.css, src/App.tsx, src/screens/*.tsx, src/components/Search.tsx, src/components/GroqKey.tsx, src/share.ts, src/main.tsx, index.html, vite.config.ts, public/icon.* · create: src/tokens.css, src/base.css, .hallmark/preflight.json · delete: none
+- **Theme** · Halftone, dealt 2/3 (cream stock, brown-black ink, one vermilion spot, Ultra over Chivo, 3px ink rules and square wells) · picked over Hum (too childish) and Sticker (too loud) because its world is "read the back of the pack" · fonts self-hosted (@fontsource, latin, ~61 KB, precached) so it stays offline-first with a `'self'` CSP
+- **Screen** · a top bar with the wordmark and two links; phone-first single column, capped at 72rem with two columns from 60rem (home: scan on the left, search/today/recent on the right; result: spoons left, actions right, sticky) · states: loading (skeletons in the shape of the wells), empty, error, offline, full
+- **Signature** · the spoon well: white sugar poured into steel spoons in an ink well, with "About **3** spoons" in Ultra and the number printed in the spot, read like the back of a pack
+- **Material** · real: the app's own screens, live OFF products and photos (credited), WHO and ICMR-NIN citations · absent: logos, testimonials, usage numbers (none invented)
+- **Responsive** · checked at 320, 375 and 390 px (e2e: no sideways scroll on every screen at 320x568), 1280/1440/1920 desktop; safe-area insets on the bar, toast and scanner; scanner full screen at every size with a landscape-phone layout
+- **Reworded for copy gates** · "One serving · 15 g" to "One serving" + "15 g" (63) · "Typed by you — not checked" to "Typed by you, not checked" (19) · "Read by AI — please check" to "Read by AI: please check" (19) · "Groq API key — kept on this phone only" to "Groq API key, kept on this phone only" (19) · "You guessed 2 — it's 3" to "You guessed 2, and it’s 3" (19) · "Add it to Open Food Facts so everyone gets it (needs a free account)" to "Add it to Open Food Facts" + note "So everyone gets it. Needs a free account." (49a) · straight quotes to typographic (F1)
+- **Sweep** · sloplint `--genre playful --scope app --render --kept`: before 80 FAIL / 72 REFLEX, after **0 FAIL · 0 REFLEX** · 1 waived (28b: the scanner video is the live camera) · 39b waived on the record (the 52px primary per screen, for kids and grandparents) · WARNs dismissed: 49 (long OFF text links wrap by design), F4 (one filled vermilion primary per screen; ink buttons are secondary, light/round buttons live only on the camera overlay) · finish-review: subagent, fix, 6 findings, 6 resolved (thin empty Today at desktop, Today row affordance, one colour per head on Compare, toast covering the figure, photo credit wrap, a wrapping button label)
 
 ## Next up
 v1 is done and live. Next: test on real phones (older iPhones, low-end Android), Hindi labels, and in-app adding to Open Food Facts with the user's own login.

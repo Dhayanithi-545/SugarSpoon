@@ -76,6 +76,7 @@ export function Home() {
         <span className="today-mini-value">
           {!ready ? '…' : todayGrams > 0 ? spoonWords(todayGrams).text : 'Nothing logged yet'}
         </span>
+        <svg viewBox="0 0 24 24" className="icon chev" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
       </a>
 
       <section className="card">

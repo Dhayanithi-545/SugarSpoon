@@ -56,7 +56,7 @@ test('search by name lists results', async ({ page }) => {
 test('not found leads to typing from the label, saved with a badge', async ({ page }) => {
   await page.goto('./');
   await findByNumber(page, CODES.missing);
-  await expect(page.getByRole('heading', { name: "We couldn't find this product" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'We couldn’t find this product' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Add it to Open Food Facts/ })).toHaveAttribute('href', new RegExp(CODES.missing));
   await page.getByRole('link', { name: 'Type it from the label' }).click();
 
@@ -107,7 +107,7 @@ test('offline: saved products still show, new ones explain why not', async ({ pa
   await expect(page.locator('.amount', { hasText: 'Whole pack' })).toContainText('About 3 spoons');
 
   await page.goto(`./#/p/${CODES.uncached}`);
-  await expect(page.getByRole('heading', { name: "Can't look it up right now" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Can’t look it up right now' })).toBeVisible();
   await expect(page.getByText("You're offline.", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Saved on this phone' })).toBeVisible();
   await context.setOffline(false);

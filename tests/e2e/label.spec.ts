@@ -38,7 +38,7 @@ test('photo of the label prefills the form, marked for checking, and needs confi
     },
   });
   await page.goto(`./#/p/${CODES.missing}`);
-  await expect(page.getByRole('heading', { name: "We couldn't find this product" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'We couldn’t find this product' })).toBeVisible();
   await page.getByLabel('Photo of the nutrition label').setInputFiles(photo);
 
   // Lands on the form with the reading

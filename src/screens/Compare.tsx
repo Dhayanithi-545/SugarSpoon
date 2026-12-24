@@ -116,12 +116,14 @@ function Side({ a, b }: { a: Product; b: Product }) {
       {unitsDiffer && (
         <p className="note">One is a food (per 100 g) and one is a drink (per 100 ml), so this is only a rough compare.</p>
       )}
-      <h2>Per 100 {unitsDiffer ? 'g or ml' : a.unit} <span className="muted">(fair compare)</span></h2>
+      <h2 className="with-sub">Per 100 {unitsDiffer ? 'g or ml' : a.unit}</h2>
+      <p className="h2-sub">The fair compare</p>
       <div className="pair">
         <Col p={a} grams={a.per100} what={`in 100 ${a.unit}`} />
         <Col p={b} grams={b.per100} what={`in 100 ${b.unit}`} />
       </div>
-      <h2>Whole pack <span className="muted">(what you actually eat)</span></h2>
+      <h2 className="with-sub">Whole pack</h2>
+      <p className="h2-sub">What you actually eat</p>
       <div className="pair">
         <Col p={a} grams={a.packSugar} what={a.packQty ? `in ${formatSize(a.packQty, a.unit)}` : ''} missing="Pack size not given" />
         <Col p={b} grams={b.packSugar} what={b.packQty ? `in ${formatSize(b.packQty, b.unit)}` : ''} missing="Pack size not given" />

@@ -45,7 +45,7 @@ export function Today() {
           </section>
           <p className="note">
             This counts <strong>total</strong> sugar from labels (including natural sugar in milk and fruit), while the
-            WHO limit is for <strong>free</strong> sugars. So it's a rough guide, not a score.
+            WHO limit is for <strong>free</strong> sugars. So it’s a rough guide, not a score.
           </p>
           <section className="card">
             <h2>What you had</h2>

@@ -27,7 +27,7 @@ export function About() {
       <h2>Total sugar and added sugar</h2>
       <p>
         Labels always show <strong>total sugar</strong>. That includes sugar that is naturally in milk and fruit.{' '}
-        <strong>Added sugar</strong> is put in by the maker. Many packs don’t show it, so when it's missing we say “unknown” and
+        <strong>Added sugar</strong> is put in by the maker. Many packs don’t show it, so when it’s missing we say “unknown” and
         never guess.
       </p>
 

@@ -71,11 +71,8 @@ function ProductView({ product: p, staleFrom }: { product: Product; staleFrom?: 
       <header className="prod-head">
         {p.image && (
           <figure className="prod-photo">
-            <img src={p.image} alt={`Front of ${p.name}`} loading="lazy" referrerPolicy="no-referrer"
+            <img src={p.image} alt={`Front of ${p.name}`} fetchPriority="high" referrerPolicy="no-referrer"
               onError={(e) => ((e.target as HTMLElement).closest('figure')!.hidden = true)} />
-            <figcaption>
-              Photo: <a href={offProductPage(p.code)} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, CC BY-SA
-            </figcaption>
           </figure>
         )}
         <div className="grow">
@@ -89,6 +86,11 @@ function ProductView({ product: p, staleFrom }: { product: Product; staleFrom?: 
             {staleFrom && <span className="badge">Saved copy from {formatDate(staleFrom)}</span>}
             {p.prepared && <span className="badge">Values are for the food as prepared</span>}
           </div>
+          {p.image && (
+            <p className="photo-credit">
+              Photo: <a href={offProductPage(p.code)} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, CC BY-SA
+            </p>
+          )}
         </div>
       </header>
 
@@ -333,9 +335,12 @@ function Actions({ p }: { p: Product }) {
       ) : (
         <>
           {p.code && (
-            <a className="text-link" href={offAddPage(p.code)} target="_blank" rel="noopener noreferrer">
-              Add it to Open Food Facts so everyone gets it (needs a free account)
-            </a>
+            <p className="link-with-note">
+              <a className="text-link" href={offAddPage(p.code)} target="_blank" rel="noopener noreferrer">
+                Add it to Open Food Facts
+              </a>
+              <span className="hint">So everyone gets it. Needs a free account.</span>
+            </p>
           )}
           <button
             type="button"
@@ -385,7 +390,7 @@ export function NotFound({ code }: { code: string }) {
   return (
     <div className="result">
       <section className="panel">
-        <h1 tabIndex={-1}>We couldn't find this product</h1>
+        <h1 tabIndex={-1}>We couldn’t find this product</h1>
         <p>
           {code ? <>Barcode <strong className="mono">{code}</strong> is not on Open Food Facts yet. </> : null}
           Lots of Indian products are still missing. You can still see its sugar:
@@ -400,9 +405,12 @@ export function NotFound({ code }: { code: string }) {
             }}
           />
           {code && (
-            <a className="btn btn-ghost" href={offAddPage(code)} target="_blank" rel="noopener noreferrer">
-              Add it to Open Food Facts so everyone gets it (needs a free account)
-            </a>
+            <div className="btn-with-note">
+              <a className="btn btn-ghost btn-wide" href={offAddPage(code)} target="_blank" rel="noopener noreferrer">
+                Add it to Open Food Facts
+              </a>
+              <p className="hint">So everyone gets it. Needs a free account.</p>
+            </div>
           )}
           <a className="btn btn-ghost" href="#/">Try searching by name</a>
         </div>
@@ -416,7 +424,7 @@ function Problem({ text, retry }: { text: string; retry: () => void }) {
   return (
     <div className="result">
       <section className="panel">
-        <h1 tabIndex={-1}>Can't look it up right now</h1>
+        <h1 tabIndex={-1}>Can’t look it up right now</h1>
         <p>{text}</p>
         <button type="button" className="btn btn-ink" onClick={retry}>Try again</button>
       </section>
