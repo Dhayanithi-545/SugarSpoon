@@ -1,13 +1,13 @@
-// Unit tests for sugar.js. Run with: node --test tests/
+// Unit tests for src/sugar.ts. Run with: npm test
 // All products below are TEST DATA shaped like Open Food Facts answers. The Parle-G numbers
 // were copied from the real Open Food Facts record on 24 Dec 2026 to keep the test realistic.
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from 'vitest';
 import {
   gs1CheckDigit, checkBarcode, looksLikeNumber, parseQuantity, normalizeProduct, hasSugar,
   spoonWords, formatHalf, formatGrams, formatSize, validateManual, manualToProduct,
   compareSentence, dayKey, lastDays,
-} from '../sugar.js';
+} from '../../src/sugar';
+import type { OffProduct, Unit } from '../../src/sugar';const norm = (p: OffProduct) => normalizeProduct(p)!;const reason = (s: string) => {  const c = checkBarcode(s);  return c.ok ? '' : c.reason;};
 
 test('barcode check digits', () => {
   assert.equal(gs1CheckDigit('890171913484'), 5);
@@ -18,8 +18,8 @@ test('barcode check digits', () => {
   assert.equal(checkBarcode('10012345678902').ok, true); // GTIN-14
   assert.equal(checkBarcode('8901 7191 3484 5').ok, true); // spaces ignored
   assert.equal(checkBarcode('8901719134846').ok, false); // wrong check digit
-  assert.match(checkBarcode('8901719134846').reason, /doesn't look like a real barcode/);
-  assert.match(checkBarcode('12345').reason, /5 digits/);
+  assert.match(reason('8901719134846'), /doesn't look like a real barcode/);
+  assert.match(reason('12345'), /5 digits/);
   assert.equal(checkBarcode('').ok, false);
   assert.equal(checkBarcode('abc').ok, false);
   assert.equal(looksLikeNumber('8901 719'), true);
@@ -54,7 +54,7 @@ const parleG = {
 };
 
 test('normalise: full product', () => {
-  const p = normalizeProduct(parleG);
+  const p = norm(parleG);
   assert.equal(p.name, 'Parle-G Biscuit');
   assert.equal(p.brand, 'Parle');
   assert.equal(p.unit, 'g');
@@ -71,7 +71,7 @@ test('normalise: full product', () => {
 });
 
 test('normalise: prepared-only values (TEST DATA like Maggi)', () => {
-  const p = normalizeProduct({
+  const p = norm({
     code: '8901058000290', product_name: 'maggi', brands: 'Nestlé', quantity: '70', serving_size: '70 g', serving_quantity: 70,
     nutriments: { sugars_prepared_100g: 1.8, sugars_prepared_serving: 1.26, 'added-sugars_prepared_100g': 1.3 },
   });
@@ -83,7 +83,7 @@ test('normalise: prepared-only values (TEST DATA like Maggi)', () => {
 });
 
 test('normalise: missing serving, pack from text, ml drink', () => {
-  const p = normalizeProduct({
+  const p = norm({
     code: '1', product_name: 'Test Mango Drink', brands: ['Test Brand', 'Other'], quantity: '300 ml',
     nutriments: { sugars_100g: 13.4 },
   });
@@ -98,22 +98,22 @@ test('normalise: missing serving, pack from text, ml drink', () => {
 });
 
 test('normalise: per-serving only data gives per 100', () => {
-  const p = normalizeProduct({ code: '2', product_name: 'X', serving_quantity: 20, product_quantity: 100, nutriments: { sugars_serving: 5 } });
+  const p = norm({ code: '2', product_name: 'X', serving_quantity: 20, product_quantity: 100, nutriments: { sugars_serving: 5 } });
   assert.equal(p.per100, 25);
   assert.equal(p.packSugar, 25);
 });
 
 test('normalise: no sugar figure, bad data, added more than total', () => {
-  const none = normalizeProduct({ code: '3', product_name: 'Y', nutriments: {} });
+  const none = norm({ code: '3', product_name: 'Y', nutriments: {} });
   assert.equal(hasSugar(none), false);
   assert.equal(none.name, 'Y');
-  const bad = normalizeProduct({ code: '4', product_name: 'Z', nutriments: { sugars_100g: 250 } });
+  const bad = norm({ code: '4', product_name: 'Z', nutriments: { sugars_100g: 250 } });
   assert.equal(bad.badData, true);
   assert.equal(hasSugar(bad), false);
-  const added = normalizeProduct({ code: '5', product_name: 'W', product_quantity: 100, nutriments: { sugars_100g: 10, 'added-sugars_100g': 20 } });
+  const added = norm({ code: '5', product_name: 'W', product_quantity: 100, nutriments: { sugars_100g: 10, 'added-sugars_100g': 20 } });
   assert.equal(added.added100, null);
   assert.equal(added.addedPack, null);
-  assert.equal(normalizeProduct({ code: '6', nutriments: { sugars_100g: '0' } }).name, 'Unnamed product');
+  assert.equal(norm({ code: '6', nutriments: { sugars_100g: '0' } }).name, 'Unnamed product');
   assert.equal(normalizeProduct(null), null);
 });
 
@@ -146,19 +146,19 @@ test('manual entry validation', () => {
   assert.equal(bad.ok, false);
   assert.ok(bad.errors.name);
   assert.ok(bad.errors.code);
-  assert.match(bad.errors.sugar, /between 0 and 100/);
-  assert.match(bad.errors.serving, /bigger than the whole pack/);
+  assert.match(String(bad.errors.sugar), /between 0 and 100/);
+  assert.match(String(bad.errors.serving), /bigger than the whole pack/);
 
-  assert.match(validateManual({ name: 'a', sugar: '10', added: '12' }).errors.added, /more than total/);
-  assert.match(validateManual({ name: 'a', sugar: '' }).errors.sugar, /Please type the sugar/);
-  assert.match(validateManual({ name: 'a', sugar: 'lots' }).errors.sugar, /number/);
-  assert.match(validateManual({ name: 'a', sugar: '5', pack: '0' }).errors.pack, /more than 0/);
-  assert.equal(validateManual({ name: 'a', sugar: '25,5', unit: 'ml' }).value.sugar, 25.5);
-  assert.equal(validateManual({ name: 'a', sugar: '5', code: '8901719134845' }).value.code, '8901719134845');
+  assert.match(String(validateManual({ name: 'a', sugar: '10', added: '12' }).errors.added), /more than total/);
+  assert.match(String(validateManual({ name: 'a', sugar: '' }).errors.sugar), /Please type the sugar/);
+  assert.match(String(validateManual({ name: 'a', sugar: 'lots' }).errors.sugar), /number/);
+  assert.match(String(validateManual({ name: 'a', sugar: '5', pack: '0' }).errors.pack), /more than 0/);
+  assert.equal(validateManual({ name: 'a', sugar: '25,5', unit: 'ml' }).value!.sugar, 25.5);
+  assert.equal(validateManual({ name: 'a', sugar: '5', code: '8901719134845' }).value!.code, '8901719134845');
 });
 
 test('manual entry to product', () => {
-  const v = validateManual({ name: 'Test Juice', sugar: '12', added: '8', unit: 'ml', serving: '200', pack: '1000' }).value;
+  const v = validateManual({ name: 'Test Juice', sugar: '12', added: '8', unit: 'ml', serving: '200', pack: '1000' }).value!;
   const p = manualToProduct(v, 'm-1');
   assert.equal(p.source, 'mine');
   assert.equal(p.servingSugar, 24);
@@ -168,8 +168,8 @@ test('manual entry to product', () => {
 });
 
 test('compare sentence', () => {
-  const a = { name: 'A', per100: 10, unit: 'g' };
-  const b = { name: 'B', per100: 20, unit: 'g' };
+  const a = { name: 'A', per100: 10, unit: 'g' as const };
+  const b = { name: 'B', per100: 20, unit: 'g' as Unit };
   assert.equal(compareSentence(a, b), 'B has about twice the sugar of A per 100 g.');
   assert.equal(compareSentence(a, { ...b, per100: 10.5 }), 'They have about the same sugar per 100 g.');
   assert.match(compareSentence(a, { ...b, unit: 'ml' }), /per 100 g or 100 ml/);

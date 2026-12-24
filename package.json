@@ -2,12 +2,33 @@
   "name": "sugar-spoons",
   "version": "1.0.0",
   "private": true,
-  "description": "Scan a packet and see its sugar as teaspoons. Only used for running tests; the app itself has no build step.",
+  "description": "Scan a packet and see its sugar as teaspoons filling up.",
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "start": "node tests/server.mjs",
-    "test": "node --test tests/sugar.test.mjs",
-    "test:e2e": "node --test --test-concurrency=1 tests/app.test.mjs"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "vite",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "barcode-detector": "3.2.6",
+    "dexie": "^4.4.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }
