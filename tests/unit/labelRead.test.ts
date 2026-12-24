@@ -1,0 +1,48 @@
+// Unit tests for src/labelRead.ts. Readings below are TEST DATA shaped like the label reader's answer.
+import { test, assert } from 'vitest';
+import { base64Bytes, readerConfig, readingToForm } from '../../src/labelRead';
+
+test('reader is only offered when both settings are present', () => {
+  assert.deepEqual(readerConfig({ VITE_SUPABASE_URL: 'https://abc.supabase.co/', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }), {
+    url: 'https://abc.supabase.co/functions/v1/sugar-label',
+    key: 'k',
+  });
+  assert.equal(readerConfig({}), null);
+  assert.equal(readerConfig({ VITE_SUPABASE_URL: 'https://abc.supabase.co' }), null);
+  assert.equal(readerConfig({ VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }), null);
+  assert.equal(readerConfig({ VITE_SUPABASE_URL: 'http://abc.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }), null);
+});
+
+test('a full reading fills the form and marks every field', () => {
+  const r = readingToForm({
+    sugars_per_100: 25.5, added_sugars_per_100: 25, unit: 'g', serving_size: 15, pack_size: 45,
+    product_name: '  TEST  Biscuit ', confidence: 'high', notes: 'Clear photo',
+  })!;
+  assert.deepEqual(r.form, { unit: 'g', sugar: '25.5', added: '25', pack: '45', serving: '15', name: 'TEST Biscuit' });
+  assert.deepEqual([...r.read].sort(), ['added', 'name', 'pack', 'serving', 'sugar', 'unit']);
+  assert.equal(r.confidence, 'high');
+  assert.equal(r.notes, 'Clear photo');
+});
+
+test('nulls and impossible values are left for the person to type', () => {
+  const r = readingToForm({
+    sugars_per_100: 12, added_sugars_per_100: 30, unit: 'ml', serving_size: 500, pack_size: 200,
+    product_name: null, confidence: 0.4, notes: null,
+  })!;
+  assert.deepEqual(r.form, { unit: 'ml', sugar: '12', pack: '200' });
+  assert.equal(r.confidence, 'low');
+  assert.equal(r.notes, '');
+  assert.equal(readingToForm({ sugars_per_100: 140, unit: 'g' }), null);
+  assert.equal(readingToForm({ sugars_per_100: null, added_sugars_per_100: null, unit: 'g' }), null);
+  assert.equal(readingToForm(null), null);
+  assert.equal(readingToForm('oops'), null);
+  assert.equal(readingToForm({ sugars_per_100: '4,5 g', unit: 'kg' })!.form.sugar, '4.5');
+  assert.equal(readingToForm({ sugars_per_100: '4,5 g', unit: 'kg' })!.form.unit, undefined);
+  assert.equal(readingToForm({ sugars_per_100: 5, confidence: 0.9 })!.confidence, 'high');
+});
+
+test('base64 size', () => {
+  assert.equal(base64Bytes('YWJj'), 3);
+  assert.equal(base64Bytes('YWI='), 2);
+  assert.equal(base64Bytes('YQ=='), 1);
+});

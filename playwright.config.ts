@@ -21,6 +21,11 @@ export default defineConfig({
     command: `npm run build && npx vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}/SugarSpoon/`,
     reuseExistingServer: !process.env.CI,
+    // TEST settings so the label-photo button shows; the endpoint is mocked in the tests.
+    env: {
+      VITE_SUPABASE_URL: 'https://npphpdhfkizrosvpwobm.supabase.co',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
+    },
     timeout: 180_000,
   },
 });

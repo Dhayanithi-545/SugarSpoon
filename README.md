@@ -30,6 +30,10 @@ are missing. Sugar Spoons does one job: show the sugar as spoons, clearly, for f
 - **Compare** two products, per 100 g (fair) and per pack (what you actually eat), with a plain sentence like
   "A has about twice the sugar of B per 100 g".
 - **Share picture:** a 1080×1350 PNG card with spoons, the numbers, the data credit and the app address.
+- **Read the label with a photo** (for products Open Food Facts doesn't have): photograph the nutrition table and the
+  form fills itself in. Every number the reader found is marked **"Read by AI — please check"**, and you must tick
+  "I checked these numbers against the label" before saving. The saved entry is still "Typed by you — not checked"
+  and stays on your phone.
 - **Guess first game** (switch on Home or About): guess the spoons before they are shown.
 - **Works offline** and **installs** like an app (PWA). Anything you've looked at opens without internet.
 - Light and dark mode, big touch targets, works on a 320 px wide phone, screen-reader labels on every picture,
@@ -58,7 +62,8 @@ The `dist/` folder is a plain static site; any static host works. The camera nee
 ## Test it
 
 ```bash
-npm test                         # unit tests (Vitest): barcode check digits, sizes, sugar sums, words, form checks
+npm test                         # unit tests (Vitest): barcode check digits, sizes, sugar sums, words, form checks,
+                                 # cleaning the label reader's answer
 npm run test:e2e                 # browser tests (Playwright) against the production build
 PW_CHANNEL=msedge npm run test:e2e   # use an installed Edge (or "chrome") if Playwright's Chromium isn't installed
 ```
@@ -66,7 +71,8 @@ PW_CHANNEL=msedge npm run test:e2e   # use an installed Edge (or "chrome") if Pl
 The browser tests never touch the real Open Food Facts: every call is answered with clearly labelled **test data** in
 `tests/e2e/fixtures.ts`. They cover: barcode lookup words and spoons, search, not found → type from label → saved
 with a badge, wrong barcode numbers, offline (saved product shows; new one explains), compare, today's log, the guess
-game, the share picture, no sideways scrolling at 320×568 on every screen, and opening/closing the scanner.
+game, the share picture, reading a label photo (prefill, marks, confirm, failure and unreadable photo — with a mocked
+reader), no sideways scrolling at 320×568 on every screen, and opening/closing the scanner.
 
 Every push to `main` runs the unit tests and the build on GitHub Actions and deploys to GitHub Pages
 (`.github/workflows/deploy.yml`).
@@ -76,7 +82,7 @@ Every push to `main` runs the unit tests and the build on GitHub Actions and dep
 Open Food Facts is the source of truth. Many Indian products are still missing from it, so:
 
 - **Not found:** the app says so plainly and offers three ways forward:
-  1. **Type it from the label.** Enter the sugar per 100 g (or 100 ml), and optionally added sugar, serving size and
+  1. **Type it from the label** — or **read the label with a photo**, which fills the form for you to check. Enter the sugar per 100 g (or 100 ml), and optionally added sugar, serving size and
      pack size. It is saved **only on this phone**, always marked **"Typed by you — not checked"**, and can't be
      turned into a share picture. Keeping it private means one typing mistake can't mislead anyone else.
   2. **Add it to Open Food Facts** (needs a free account there), so everyone gets it. Their volunteers and moderators
@@ -89,6 +95,22 @@ Open Food Facts is the source of truth. Many Indian products are still missing f
   that card says "Serving size not given". Some products only have values "as prepared" (for example instant noodles);
   the app shows the serving and says "Values are for the food as prepared", and doesn't work out a pack total.
 - **"Wrong? Fix it on Open Food Facts"** links to the product page there.
+
+## Read the label with a photo (how it works)
+
+1. The photo is shrunk and compressed on the phone to a JPEG of at most 1.5 MB.
+2. It is sent as `{ "image": "<base64>" }` to a small server function,
+   `${VITE_SUPABASE_URL}/functions/v1/sugar-label` (a Supabase Edge Function that uses a vision model on Groq), with the
+   public *publishable* key in the `apikey` and `Authorization` headers.
+3. It answers `{ sugars_per_100, added_sugars_per_100, unit, serving_size, pack_size, product_name, confidence, notes }`,
+   with `null` for anything it couldn't read.
+4. The app checks every value (sugar 0–100, added not above total, serving not above pack) and drops anything impossible.
+   It only **prefills** the form; nothing is saved until you check the numbers and confirm.
+
+The button only appears when the site was built with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (set as
+GitHub Actions secrets; for local use put them in a `.env.local` file). If the reader fails once, the button hides
+for that visit and a friendly message asks you to type the numbers. AI can misread labels, which is why its numbers
+are always marked and must be confirmed.
 
 ## Total sugar vs added sugar
 
@@ -126,9 +148,10 @@ More research notes are in [RESEARCH.md](RESEARCH.md); decisions are in [PLAN.md
 
 ## Privacy
 
-No accounts, no ads, no tracking, no analytics, no AI. Everything you scan, log or type stays on your phone (in
-IndexedDB). The only things that leave it are the barcode number or search words, sent to Open Food Facts to look the
-product up, and requests for product photos from Open Food Facts. The site sets a strict Content Security Policy and
+No accounts, no ads, no tracking, no analytics. Everything you scan, log or type stays on your phone (in IndexedDB).
+What leaves it: the barcode number or search words, sent to Open Food Facts to look the product up; requests for
+product photos from Open Food Facts; and — only if you choose "Read the label with a photo" — that one label photo,
+sent to the label reader (Supabase + Groq) to find the numbers. AI is used only for that optional button. The site sets a strict Content Security Policy and
 `no-referrer`.
 
 ## Limits

@@ -9,6 +9,8 @@ import {
 import { SpoonKey, SpoonRow } from '../components/Spoon';
 import { RecentList } from '../components/Search';
 import { useGuessSetting } from '../components/GuessSwitch';
+import { LabelPhotoButton } from '../components/LabelPhoto';
+import { setPendingReading } from '../labelReader';
 
 export function Result({ id }: { id: string }) {
   const [state, setState] = useState<Lookup | null>(null);
@@ -372,6 +374,13 @@ export function NotFound({ code }: { code: string }) {
         </p>
         <div className="btn-stack">
           <a className="btn btn-jam" href={`#/add${code ? `?code=${encodeURIComponent(code)}` : ''}`}>Type it from the label</a>
+          <LabelPhotoButton
+            className="btn btn-ink btn-wide"
+            onRead={(r) => {
+              setPendingReading(r);
+              go(`/add${code ? `?code=${encodeURIComponent(code)}` : ''}`);
+            }}
+          />
           {code && (
             <a className="btn btn-ghost" href={offAddPage(code)} target="_blank" rel="noopener noreferrer">
               Add it to Open Food Facts so everyone gets it (needs a free account)

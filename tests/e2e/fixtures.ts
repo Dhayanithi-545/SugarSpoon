@@ -31,7 +31,7 @@ export const PRODUCTS: Record<string, object> = {
 };
 
 // 1×1 PNG for product photos
-const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
 
 export async function mockOff(page: Page, calls: string[] = []) {
   await page.route('https://world.openfoodfacts.org/api/v2/product/**', (route: Route) => {

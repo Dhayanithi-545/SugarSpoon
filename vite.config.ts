@@ -5,10 +5,21 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // Content Security Policy for the built site. Only added at build time, because the
 // dev server needs inline scripts for hot reload.
+// The label reader (Supabase Edge Function). Its address comes from the build settings.
+const LABEL_READER = 'https://npphpdhfkizrosvpwobm.supabase.co';
+const readerOrigin = (() => {
+  try {
+    return new URL(process.env.VITE_SUPABASE_URL || LABEL_READER).origin;
+  } catch {
+    return LABEL_READER;
+  }
+})();
+const connectExtra = [...new Set([LABEL_READER, readerOrigin])].join(' ');
+
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self' https://world.openfoodfacts.org https://search.openfoodfacts.org",
+  `connect-src 'self' https://world.openfoodfacts.org https://search.openfoodfacts.org ${connectExtra}`,
   "img-src 'self' data: blob: https://images.openfoodfacts.org",
   "style-src 'self'",
   "worker-src 'self'",

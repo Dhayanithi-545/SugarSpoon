@@ -22,7 +22,7 @@ Scan a packet and see its sugar as teaspoons filling up. One look should explain
 | **Missing products: "Type it from the label".** The user types sugar per 100 g and pack size. It is saved **only on that phone** and marked "Typed by you, not checked". A button sends them to OFF to add it for everyone. | We can't run a shared database without a server and moderators. Keeping typed entries private means one person's mistake can't mislead others. OFF already has human moderation. |
 | **Stopping wrong entries.** Typed values are checked (sugar per 100 g between 0 and 100, added sugar not above total, serving not above pack, barcode check digit valid). | Catches typing slips before they are saved. |
 | **Barcode scanning uses the phone's built-in scanner when it has one, otherwise a small open-source scanner (`barcode-detector` 3.2.6 + zxing-wasm, MIT, served from our own site) loads only when needed.** There is also "Scan from a photo". Torch button and a buzz on success where supported. | Chrome on Android has a built-in scanner. iPhone Safari does not, so it needs the fallback. A photo works even when the live camera is hard to use. |
-| **No AI, no accounts, no tracking, no ads.** | Matches the brief. Nothing leaves the phone except the barcode or search words sent to OFF. |
+| **No accounts, no tracking, no ads. AI only for one optional button: "Read the label with a photo"** (owner request; Supabase Edge Function + Groq vision). | Typing numbers from a label is the slowest step for missing products. The reader only prefills the form: every value is marked "Read by AI — please check", impossible values are dropped, the person must confirm, and the entry stays private and "not checked". Hidden if not configured or if it fails. |
 | **System fonts only.** | Fast, works offline, and sends no requests to font servers. |
 | **Show the OFF front photo (CC BY-SA, credited) and Nutri-Score / NOVA when OFF has them**, labelled as OFF data. | Lets people check it's the right pack; extra context from the same open source. Not drawn on the share card. |
 
@@ -42,6 +42,7 @@ Rejected for now (see RESEARCH.md for reasons): lower-sugar swaps, saving label 
 - `src/off.ts`: Open Food Facts lookups, search and the cache-first lookup flow
 - `src/db.ts`: saved data on the phone (Dexie / IndexedDB, memory fallback)
 - `src/scan.ts`, `src/zxing.ts`: barcode reading (built-in or fallback)
+- `src/labelRead.ts` (pure, unit tested), `src/labelReader.ts`, `src/components/LabelPhoto.tsx`: read the label with a photo
 - `src/share.ts`: the share picture (canvas)
 - `src/App.tsx`, `src/hooks.tsx`, `src/screens/*`, `src/components/*`: screens and parts
 - `src/styles.css`: look and feel
@@ -64,6 +65,7 @@ Rejected for now (see RESEARCH.md for reasons): lower-sugar swaps, saving label 
 - [x] Tests: unit + browser (offline, not found, wrong input, small phone)
 - [x] README
 - [x] Move to React + TypeScript + Vite, Dexie, Workbox, GitHub Actions
+- [x] Read the label with a photo (AI prefill, must confirm)
 - [x] Live demo on GitHub Pages: https://dhayanithi-545.github.io/SugarSpoon/
 
 ## Next up

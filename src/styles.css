@@ -599,6 +599,35 @@ details[open] p { background: var(--card); border: 1px solid var(--line); border
 .segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .segmented label:has(input:focus-visible) { outline: 3px solid var(--jam); outline-offset: 1px; }
 
+/* Label photo reader */
+.label-photo { display: grid; gap: 6px; margin: 0 0 14px; }
+.btn-wide { width: 100%; }
+.ai-summary {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin: 0 0 14px;
+  animation: screen-in 0.25s ease both;
+}
+.ai-summary:focus { outline: none; }
+.ai-summary p:last-child { margin-bottom: 0; }
+.ai-notes { font-size: 0.92rem; }
+.field.ai-read input { border-color: #e0a040; background: color-mix(in srgb, var(--warn-bg) 55%, var(--paper)); }
+.field.ai-read .segmented { border-color: #e0a040; }
+.ai-tag {
+  justify-self: start;
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.check { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 650; cursor: pointer; }
+.check input { width: 24px; height: 24px; accent-color: var(--jam); flex: none; }
+
 /* ---------------------------------------------------------------- Compare */
 
 .slots { display: grid; grid-template-columns: 1fr; gap: 0; }

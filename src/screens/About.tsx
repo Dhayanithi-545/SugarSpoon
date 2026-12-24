@@ -55,8 +55,10 @@ export function About() {
 
       <h2>Privacy</h2>
       <p>
-        No accounts, no ads, no tracking. Everything you scan, log or type stays on this phone. The only things that leave it
-        are the barcode number or search words, sent to Open Food Facts to look the product up.
+        No accounts, no ads, no tracking. Everything you scan, log or type stays on this phone. What leaves it: the barcode
+        number or search words, sent to Open Food Facts to look the product up — and, only if you use “Read the label with a
+        photo”, that photo, sent to our label reader (it uses AI) to find the numbers. You always check those numbers before
+        saving.
       </p>
 
       <h2>Settings</h2>
