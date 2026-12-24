@@ -96,3 +96,60 @@ export function base64Bytes(b64: string): number {
   const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
   return Math.floor((b64.length * 3) / 4) - pad;
 }
+
+// ---------------------------------------------------------------------------
+// "Use my own Groq key": calling Groq directly from the phone (OpenAI-compatible vision chat).
+// Model checked on https://console.groq.com/docs/vision (Dec 2026). Llama 4 Scout was deprecated on 17 Jul 2026.
+
+export const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+export const GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
+
+export const LABEL_PROMPT = `You read photos of food nutrition labels. Reply with ONLY a JSON object with these keys:
+"sugars_per_100": number of grams of total sugars per 100 g or 100 ml, or null;
+"added_sugars_per_100": grams of added sugars per 100 g or 100 ml, or null;
+"unit": "g" for food or "ml" for drinks, or null;
+"serving_size": serving size as a number in that unit, or null;
+"pack_size": net weight or volume of the whole pack as a number in that unit, or null;
+"product_name": the product name if visible, or null;
+"confidence": "high", "medium" or "low";
+"notes": a short note about anything unclear, or null.
+If the label only gives values per serving, work out per 100 using the serving size, and say so in notes.
+Never guess a number you cannot read: use null.`;
+
+/** True when the text looks like a Groq API key. */
+export function looksLikeGroqKey(key: string): boolean {
+  return /^gsk_[A-Za-z0-9]{20,}$/.test(key.trim());
+}
+
+export function groqRequestBody(base64Jpeg: string) {
+  return {
+    model: GROQ_VISION_MODEL,
+    temperature: 0,
+    max_completion_tokens: 600,
+    response_format: { type: 'json_object' },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: LABEL_PROMPT },
+          { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64Jpeg}` } },
+        ],
+      },
+    ],
+  };
+}
+
+/** Pulls the JSON reading out of a Groq chat answer (ignores any thinking text or code fences). */
+export function parseGroqAnswer(data: unknown): unknown {
+  const content = (data as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content;
+  if (typeof content !== 'string') return null;
+  const text = content.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```(?:json)?/gi, '');
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}

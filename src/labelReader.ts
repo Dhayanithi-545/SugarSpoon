@@ -1,14 +1,38 @@
 // Browser side of "Read the label with a photo": shrink the photo, send it, clean the answer.
-import { MAX_IMAGE_BYTES, base64Bytes, readerConfig, readingToForm, type LabelReading } from './labelRead';
+// Two ways to read: the app's own reader (Supabase function, set at build time), or the person's
+// own Groq key (kept on this phone only) calling Groq directly.
+import { store } from './db';
+import {
+  GROQ_URL, MAX_IMAGE_BYTES, base64Bytes, groqRequestBody, parseGroqAnswer, readerConfig, readingToForm,
+  type LabelReading,
+} from './labelRead';
 
-const config = readerConfig(import.meta.env as Record<string, unknown>);
+const gateway = readerConfig(import.meta.env as Record<string, unknown>);
+export const hasGateway = !!gateway;
 
-// If the reader fails once, stop offering it for this visit.
-let broken = false;
+let gatewayBroken = false;
+let ownKeyBroken = false;
+let ownKey = '';
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((fn) => fn());
+
+// Load the saved key once at start.
+store.getSetting<string>('groqKey', '').then((k) => {
+  ownKey = k || '';
+  notify();
+});
+
+export async function setOwnKey(key: string) {
+  ownKey = key.trim();
+  ownKeyBroken = false;
+  await store.setSetting('groqKey', ownKey);
+  notify();
+}
+
+export const getOwnKey = () => ownKey;
 
 export function readerAvailable(): boolean {
-  return !!config && !broken;
+  return (!!gateway && !gatewayBroken) || (!!ownKey && !ownKeyBroken);
 }
 
 export function onReaderChange(fn: () => void) {
@@ -16,12 +40,7 @@ export function onReaderChange(fn: () => void) {
   return () => void listeners.delete(fn);
 }
 
-function markBroken() {
-  broken = true;
-  listeners.forEach((fn) => fn());
-}
-
-/** Resizes and compresses a photo to a JPEG (or WebP) of at most 1.5 MB. Returns plain base64. */
+/** Resizes and compresses a photo to a JPEG of at most 1.5 MB. Returns plain base64. */
 export async function compressPhoto(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file);
   try {
@@ -51,17 +70,42 @@ export async function compressPhoto(file: Blob): Promise<string> {
 
 export type ReadResult =
   | { ok: true; reading: LabelReading }
-  | { ok: false; reason: 'unreadable' | 'failed' | 'offline' };
+  | { ok: false; reason: 'unreadable' | 'failed' | 'offline' | 'badkey' };
 
 export const readProblemText = {
   unreadable: "We couldn't find the sugar numbers in that photo. Try a sharp, close photo of the nutrition table, or type them.",
   failed: "Sorry, reading the photo didn't work. Please type the numbers from the label.",
   offline: "You're offline. Please type the numbers from the label.",
+  badkey: "Groq didn't accept your key. Check it in About, or type the numbers from the label.",
 };
 
-/** Sends the photo to the reader. Never throws. */
+class HttpError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
+async function postJson(url: string, headers: Record<string, string>, body: unknown): Promise<unknown> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+      referrerPolicy: 'no-referrer',
+    });
+    if (!res.ok) throw new HttpError(res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Sends the photo to a reader. Never throws. */
 export async function readLabelPhoto(file: Blob): Promise<ReadResult> {
-  if (!config) return { ok: false, reason: 'failed' };
+  if (!readerAvailable()) return { ok: false, reason: 'failed' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
   let image: string;
   try {
@@ -69,24 +113,28 @@ export async function readLabelPhoto(file: Blob): Promise<ReadResult> {
   } catch {
     return { ok: false, reason: 'unreadable' };
   }
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 30000);
+
+  if (gateway && !gatewayBroken) {
+    try {
+      const data = await postJson(gateway.url, { apikey: gateway.key, Authorization: `Bearer ${gateway.key}` }, { image });
+      const reading = readingToForm(data);
+      return reading ? { ok: true, reading } : { ok: false, reason: 'unreadable' };
+    } catch {
+      gatewayBroken = true;
+      notify();
+      if (!ownKey || ownKeyBroken) return { ok: false, reason: 'failed' };
+      // fall through to the person's own key
+    }
+  }
+
   try {
-    const res = await fetch(config.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: config.key, Authorization: `Bearer ${config.key}` },
-      body: JSON.stringify({ image }),
-      signal: ctrl.signal,
-      referrerPolicy: 'no-referrer',
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const reading = readingToForm(await res.json());
+    const data = await postJson(GROQ_URL, { Authorization: `Bearer ${ownKey}` }, groqRequestBody(image));
+    const reading = readingToForm(parseGroqAnswer(data));
     return reading ? { ok: true, reading } : { ok: false, reason: 'unreadable' };
-  } catch {
-    markBroken();
-    return { ok: false, reason: 'failed' };
-  } finally {
-    clearTimeout(timer);
+  } catch (e) {
+    ownKeyBroken = true;
+    notify();
+    return { ok: false, reason: e instanceof HttpError && (e.status === 401 || e.status === 403) ? 'badkey' : 'failed' };
   }
 }
 

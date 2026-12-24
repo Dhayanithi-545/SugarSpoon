@@ -46,3 +46,22 @@ test('base64 size', () => {
   assert.equal(base64Bytes('YWI='), 2);
   assert.equal(base64Bytes('YQ=='), 1);
 });
+
+test('own Groq key: key check, request shape and answer parsing', async () => {
+  const { looksLikeGroqKey, groqRequestBody, parseGroqAnswer, GROQ_VISION_MODEL } = await import('../../src/labelRead');
+  assert.equal(looksLikeGroqKey('gsk_' + 'a'.repeat(40)), true);
+  assert.equal(looksLikeGroqKey('sk-123'), false);
+  assert.equal(looksLikeGroqKey(''), false);
+
+  const body = groqRequestBody('QUJD');
+  assert.equal(body.model, GROQ_VISION_MODEL);
+  assert.deepEqual(body.response_format, { type: 'json_object' });
+  assert.equal(body.messages[0].content[1].image_url!.url, 'data:image/jpeg;base64,QUJD');
+
+  const answer = (content: unknown) => ({ choices: [{ message: { content } }] });
+  assert.deepEqual(parseGroqAnswer(answer('{"sugars_per_100": 12, "unit": "ml"}')), { sugars_per_100: 12, unit: 'ml' });
+  assert.deepEqual(parseGroqAnswer(answer('<think>hmm {x}</think>\n```json\n{"sugars_per_100": 3}\n```')), { sugars_per_100: 3 });
+  assert.equal(parseGroqAnswer(answer('no json here')), null);
+  assert.equal(parseGroqAnswer(answer('{broken')), null);
+  assert.equal(parseGroqAnswer({}), null);
+});

@@ -45,7 +45,7 @@ export function LabelPhotoButton({ onRead, className = 'btn btn-ink' }: { onRead
             onChange={(e) => onFile(e.target.files?.[0])}
           />
           <p className="hint" id="label-photo-note">
-            Take a clear photo of the nutrition table. It is sent to our label reader (it uses AI) to find the numbers;
+            Take a clear photo of the nutrition table. It is sent to an AI label reader to find the numbers;
             you check them before saving.
           </p>
         </>

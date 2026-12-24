@@ -14,7 +14,8 @@ const readerOrigin = (() => {
     return LABEL_READER;
   }
 })();
-const connectExtra = [...new Set([LABEL_READER, readerOrigin])].join(' ');
+// Groq: only used when someone saves their own key in About.
+const connectExtra = [...new Set([LABEL_READER, readerOrigin, 'https://api.groq.com'])].join(' ');
 
 const CSP = [
   "default-src 'self'",

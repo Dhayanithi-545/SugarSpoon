@@ -71,8 +71,8 @@ PW_CHANNEL=msedge npm run test:e2e   # use an installed Edge (or "chrome") if Pl
 The browser tests never touch the real Open Food Facts: every call is answered with clearly labelled **test data** in
 `tests/e2e/fixtures.ts`. They cover: barcode lookup words and spoons, search, not found → type from label → saved
 with a badge, wrong barcode numbers, offline (saved product shows; new one explains), compare, today's log, the guess
-game, the share picture, reading a label photo (prefill, marks, confirm, failure and unreadable photo — with a mocked
-reader), no sideways scrolling at 320×568 on every screen, and opening/closing the scanner.
+game, the share picture, reading a label photo (prefill, marks, confirm, failure, unreadable photo and your own Groq key —
+with mocked readers), no sideways scrolling at 320×568 on every screen, and opening/closing the scanner.
 
 Every push to `main` runs the unit tests and the build on GitHub Actions and deploys to GitHub Pages
 (`.github/workflows/deploy.yml`).
@@ -107,7 +107,16 @@ Open Food Facts is the source of truth. Many Indian products are still missing f
 4. The app checks every value (sugar 0–100, added not above total, serving not above pack) and drops anything impossible.
    It only **prefills** the form; nothing is saved until you check the numbers and confirm.
 
-The button only appears when the site was built with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (set as
+**Use my own Groq key (optional, in About).** Anyone can paste their own free Groq API key. It is stored only in this
+browser (IndexedDB) and sent only to Groq. The app then calls Groq's OpenAI-compatible chat API directly
+(`https://api.groq.com/openai/v1/chat/completions`, model `qwen/qwen3.8-27b`, the vision model listed in Groq's docs in
+December 2026; Llama 4 Scout was deprecated in July 2026) with the same JSON answer shape. It is used when the app has
+no reader set up, or if the app's reader fails.
+
+The Supabase project is shared with the owner's other apps. Sugar Spoons only calls the `sugar-label` function and has
+no tables (any future tables will use the `ss_` prefix).
+
+The app's own reader button only appears when the site was built with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (set as
 GitHub Actions secrets; for local use put them in a `.env.local` file). If the reader fails once, the button hides
 for that visit and a friendly message asks you to type the numbers. AI can misread labels, which is why its numbers
 are always marked and must be confirmed.
@@ -151,7 +160,8 @@ More research notes are in [RESEARCH.md](RESEARCH.md); decisions are in [PLAN.md
 No accounts, no ads, no tracking, no analytics. Everything you scan, log or type stays on your phone (in IndexedDB).
 What leaves it: the barcode number or search words, sent to Open Food Facts to look the product up; requests for
 product photos from Open Food Facts; and — only if you choose "Read the label with a photo" — that one label photo,
-sent to the label reader (Supabase + Groq) to find the numbers. AI is used only for that optional button. The site sets a strict Content Security Policy and
+sent to the label reader (Supabase + Groq), or straight to Groq if you saved your own key, to find the numbers. AI is
+used only for that optional button. Your own Groq key, if you add one, never leaves the phone except to Groq. The site sets a strict Content Security Policy and
 `no-referrer`.
 
 ## Limits

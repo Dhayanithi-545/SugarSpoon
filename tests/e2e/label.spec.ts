@@ -86,3 +86,45 @@ test('a photo with no readable numbers asks for a better photo', async ({ page }
   await expect(page.getByRole('button', { name: 'Read the label with a photo' })).toBeVisible();
   await expect(page.getByLabel('I checked these numbers against the label')).toHaveCount(0);
 });
+
+test('own Groq key: saved on the phone and used when the app reader is down', async ({ page }) => {
+  const TEST_KEY = 'gsk_' + 'TESTKEY0'.repeat(5);
+  await mockReader(page, { status: 503, body: { error: 'down' } });
+  const groqCalls: Array<{ auth: string; body: Record<string, unknown> }> = [];
+  await page.route('https://api.groq.com/openai/v1/chat/completions', async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
+    }
+    groqCalls.push({ auth: route.request().headers().authorization, body: route.request().postDataJSON() });
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ choices: [{ message: { content: '{"sugars_per_100": 11, "unit": "ml", "pack_size": 250, "product_name": "TEST Lemon Drink", "confidence": "high", "notes": null}' } }] }),
+    });
+  });
+
+  await page.goto('./#/about');
+  const keyBox = page.getByLabel('Groq API key — kept on this phone only');
+  await keyBox.fill('not-a-key');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText("That doesn't look like a Groq key.")).toBeVisible();
+  await keyBox.fill(TEST_KEY);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Key saved', { exact: true })).toBeVisible();
+  await expect(page.getByText(/kept on this phone only/).first()).toBeVisible();
+
+  await page.goto('./#/add');
+  await page.getByLabel('Photo of the nutrition label').setInputFiles(photo);
+  await expect(page.getByLabel('Product name')).toHaveValue('TEST Lemon Drink');
+  await expect(page.getByLabel('Sugar per 100 ml', { exact: true })).toHaveValue('11');
+  await expect(page.getByLabel('Whole pack in ml (optional)')).toHaveValue('250');
+  expect(groqCalls).toHaveLength(1);
+  expect(groqCalls[0].auth).toBe(`Bearer ${TEST_KEY}`);
+  expect(groqCalls[0].body.model).toBe('qwen/qwen3.8-27b');
+
+  // Removing the key works
+  await page.goto('./#/about');
+  await page.getByRole('button', { name: 'Remove key' }).click();
+  await expect(page.getByLabel('Groq API key — kept on this phone only')).toBeVisible();
+});

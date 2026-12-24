@@ -1,5 +1,6 @@
 import { SpoonKey } from '../components/Spoon';
 import { GuessSwitch } from '../components/GuessSwitch';
+import { GroqKeyField } from '../components/GroqKey';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
@@ -57,13 +58,16 @@ export function About() {
       <p>
         No accounts, no ads, no tracking. Everything you scan, log or type stays on this phone. What leaves it: the barcode
         number or search words, sent to Open Food Facts to look the product up — and, only if you use “Read the label with a
-        photo”, that photo, sent to our label reader (it uses AI) to find the numbers. You always check those numbers before
+        photo”, that photo, sent to an AI label reader (ours, or Groq directly if you saved your own key) to find the numbers. You always check those numbers before
         saving.
       </p>
 
       <h2>Settings</h2>
       <div className="card">
         <GuessSwitch />
+      </div>
+      <div className="card">
+        <GroqKeyField />
       </div>
 
       <h2>Credits</h2>

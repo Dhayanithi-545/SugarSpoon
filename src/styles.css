@@ -628,6 +628,12 @@ details[open] p { background: var(--card); border: 1px solid var(--line); border
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 650; cursor: pointer; }
 .check input { width: 24px; height: 24px; accent-color: var(--jam); flex: none; }
 
+.groq-key { display: grid; gap: 8px; }
+.groq-key p { margin: 0; }
+.key-form { display: grid; gap: 6px; }
+.key-form label { font-weight: 650; font-size: 0.95rem; }
+.key-saved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
 /* ---------------------------------------------------------------- Compare */
 
 .slots { display: grid; grid-template-columns: 1fr; gap: 0; }
