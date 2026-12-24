@@ -53,7 +53,7 @@ export async function mockOff(page: Page, calls: string[] = []) {
       body: JSON.stringify({
         count: 2,
         hits: [
-          { code: CODES.biscuit, product_name: 'TEST Parle-G Biscuit', brands: ['Parle'], quantity: '45gm' },
+          { code: CODES.biscuit, product_name: 'TEST Parle-G Biscuit', brands: ['xx:parle'], quantity: '45gm' },
           { code: CODES.drink, product_name: 'TEST Mango Drink', brands: 'Test Brand', quantity: '300 ml' },
         ],
       }),

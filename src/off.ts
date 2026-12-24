@@ -74,6 +74,12 @@ export interface SearchHit {
   quantity: string;
 }
 
+/** Search gives brand tags like "xx:parle"; show them as "Parle". */
+export function cleanBrand(raw: string): string {
+  const b = raw.trim().replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ').trim();
+  return b ? b[0].toUpperCase() + b.slice(1) : '';
+}
+
 export async function searchProducts(q: string): Promise<SearchHit[]> {
   const url = `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=20&fields=code,product_name,brands,quantity`;
   const data = (await getJson(url)) as { hits?: Array<Record<string, unknown>> };
@@ -82,7 +88,7 @@ export async function searchProducts(q: string): Promise<SearchHit[]> {
     .map((h) => ({
       code: String(h.code),
       name: String(h.product_name || '').trim() || 'Unnamed product',
-      brand: (Array.isArray(h.brands) ? h.brands.join(', ') : String(h.brands || '')).split(',')[0].trim(),
+      brand: cleanBrand((Array.isArray(h.brands) ? h.brands.join(',') : String(h.brands || '')).split(',')[0]),
       quantity: String(h.quantity || ''),
     }));
 }

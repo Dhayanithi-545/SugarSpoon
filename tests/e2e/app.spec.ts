@@ -47,6 +47,7 @@ test('search by name lists results', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Or type a name or barcode number').fill('mango');
   await page.getByRole('button', { name: 'Find' }).click();
+  await expect(page.getByRole('button', { name: /TEST Parle-G Biscuit/ })).toContainText('Parle · 45gm');
   await page.getByRole('button', { name: /TEST Mango Drink/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'TEST Mango Drink' })).toBeVisible();
 });
