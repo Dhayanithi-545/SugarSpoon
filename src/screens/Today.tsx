@@ -35,8 +35,11 @@ export function Today() {
               <span className="words">{spoonWords(total).text}</span> <span className="grams">({formatGrams(total)} sugar)</span>
             </p>
             <p className="who-legend">
-              <span className="who-swatch" aria-hidden="true" /> WHO: ideally under 6 spoons of free sugars a day.{' '}
-              <a href={WHO_URL} target="_blank" rel="noopener noreferrer">WHO, 2015</a>
+              <span className="who-swatch" aria-hidden="true" />
+              <span>
+                WHO: ideally under 6 spoons of free sugars a day.{' '}
+                <a href={WHO_URL} target="_blank" rel="noopener noreferrer">WHO, 2015</a>
+              </span>
             </p>
           </section>
           <p className="note">

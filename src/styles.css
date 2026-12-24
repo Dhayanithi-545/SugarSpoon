@@ -603,6 +603,9 @@ details[open] p { background: var(--card); border: 1px solid var(--line); border
 
 .slots { display: grid; grid-template-columns: 1fr; gap: 0; }
 @media (min-width: 520px) { .slots { grid-template-columns: 1fr 1fr; gap: 12px; } }
+.slots:has(.filled + .filled) { grid-template-columns: 1fr 1fr; gap: 10px; }
+.slots:has(.filled + .filled) .slot { padding: 14px; }
+.slots:has(.filled + .filled) .slot-name { font-size: 1rem; }
 .slot { display: grid; gap: 8px; align-content: start; }
 .slot-label { font: 800 0.78rem var(--round); text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); margin: 0; }
 .slot-name { font: 750 1.15rem var(--round); margin: 0; overflow-wrap: anywhere; }
@@ -626,8 +629,8 @@ details[open] p { background: var(--card); border: 1px solid var(--line); border
 
 /* ---------------------------------------------------------------- Today */
 
-.who-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--soft); margin: 10px 0 0; }
-.who-swatch { display: inline-block; width: 18px; height: 0; border-top: 3px dashed var(--jam); }
+.who-legend { display: flex; align-items: baseline; gap: 6px; font-size: 0.92rem; color: var(--soft); margin: 10px 0 0; }
+.who-swatch { flex: none; transform: translateY(-4px); display: inline-block; width: 18px; height: 0; border-top: 3px dashed var(--jam); }
 .log-row { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; }
 .bars {
   position: relative;

@@ -9,17 +9,22 @@ Scan a packet and see its sugar as teaspoons filling up. One look should explain
 
 | Decision | Why |
 |---|---|
-| **Plain HTML, CSS and JavaScript, no build step.** | Runs from a fresh clone with any static server. Few files, easy to explain. |
-| **Installable web app (PWA), hosted on GitHub Pages.** | Free, no install from a store, works on Android and iPhone. A service worker keeps it working offline. |
+| **React 19 + TypeScript + Vite** (changed from plain HTML after the owner asked for a production-grade app). | Typed code, components that scale as features grow, fast builds. The sugar maths stays a pure TypeScript module with unit tests. |
+| **Dexie (IndexedDB) for saved products, the Today log, your typed entries and settings**, with a memory fallback. | More room and more reliable than localStorage; the app still works if storage is blocked. |
+| **vite-plugin-pwa (Workbox) for offline and install.** | Precaches the app; caches the fallback scanner and Open Food Facts photos at runtime. The OFF API itself is not cached by the service worker — the app keeps its own copy of each product. |
+| **Vitest for unit tests, Playwright for browser tests** (with labelled test data, never real data). | Checks the maths and every main flow, including offline and a 320 px phone. |
+| **GitHub Actions builds, tests and deploys to GitHub Pages** (`base: /SugarSpoon/`). | Every push to main goes live after tests pass. |
+| **Installable web app (PWA), hosted on GitHub Pages.** | Free, no install from a store, works on Android and iPhone. |
 | **Data from Open Food Facts (OFF), read only, no key.** | Free, open (ODbL), and allows calls from the browser. It is the biggest open food database. |
 | **1 spoon = 4 g of sugar, shown on every result.** | Matches NHS sugar cubes and the Harvard rule of thumb. It is easy to divide. A level teaspoon is about 4.2 g, so we say "about". |
 | **Headline number is total sugar.** Added sugar is shown on its own line, or "unknown". | Labels always give total sugar, but added sugar is often missing. We never guess added sugar. |
 | **Daily limit cites WHO (2015): ideally under 25 g, about 6 teaspoons, of free sugars.** | It is the most widely trusted source. The ICMR-NIN 2024 line (under 5% of energy) is shown as the Indian source. We say clearly that the limit is for free sugars and the label shows total sugar. |
 | **Missing products: "Type it from the label".** The user types sugar per 100 g and pack size. It is saved **only on that phone** and marked "Typed by you, not checked". A button sends them to OFF to add it for everyone. | We can't run a shared database without a server and moderators. Keeping typed entries private means one person's mistake can't mislead others. OFF already has human moderation. |
 | **Stopping wrong entries.** Typed values are checked (sugar per 100 g between 0 and 100, added sugar not above total, serving not above pack, barcode check digit valid). | Catches typing slips before they are saved. |
-| **Barcode scanning uses the phone's built-in scanner when it has one, otherwise a small open-source scanner (`barcode-detector` 3.2.6, MIT) loads only when needed.** There is also "Scan from a photo". | Chrome on Android has a built-in scanner. iPhone Safari does not, so it needs the fallback. A photo works even when the live camera is hard to use. |
+| **Barcode scanning uses the phone's built-in scanner when it has one, otherwise a small open-source scanner (`barcode-detector` 3.2.6 + zxing-wasm, MIT, served from our own site) loads only when needed.** There is also "Scan from a photo". Torch button and a buzz on success where supported. | Chrome on Android has a built-in scanner. iPhone Safari does not, so it needs the fallback. A photo works even when the live camera is hard to use. |
 | **No AI, no accounts, no tracking, no ads.** | Matches the brief. Nothing leaves the phone except the barcode or search words sent to OFF. |
 | **System fonts only.** | Fast, works offline, and sends no requests to font servers. |
+| **Show the OFF front photo (CC BY-SA, credited) and Nutri-Score / NOVA when OFF has them**, labelled as OFF data. | Lets people check it's the right pack; extra context from the same open source. Not drawn on the share card. |
 
 ## Improvements chosen (beyond the brief)
 1. **Today's spoons:** tap "I had this" to add a serving or the whole pack to today's total, shown against the WHO 6-spoon line. This is the main reason to come back.
@@ -32,28 +37,34 @@ Scan a packet and see its sugar as teaspoons filling up. One look should explain
 Rejected for now (see RESEARCH.md for reasons): lower-sugar swaps, saving label photos, a separate kid mode, extra languages, and a shared product database.
 
 ## Files
-- `index.html`: page structure
-- `style.css`: look and feel
-- `sugar.js`: sugar maths and data cleaning (pure functions, unit tested)
-- `app.js`: screens, scanning, storage, share card
-- `sw.js`: offline support
-- `manifest.webmanifest`, `icon.svg`: install as an app
-- `tests/`: unit tests and browser tests
+- `index.html`: page shell (Vite entry)
+- `src/sugar.ts`: sugar maths and data cleaning (pure functions, unit tested)
+- `src/off.ts`: Open Food Facts lookups, search and the cache-first lookup flow
+- `src/db.ts`: saved data on the phone (Dexie / IndexedDB, memory fallback)
+- `src/scan.ts`, `src/zxing.ts`: barcode reading (built-in or fallback)
+- `src/share.ts`: the share picture (canvas)
+- `src/App.tsx`, `src/hooks.tsx`, `src/screens/*`, `src/components/*`: screens and parts
+- `src/styles.css`: look and feel
+- `public/`: icons
+- `vite.config.ts`: build, PWA (manifest + service worker), CSP
+- `tests/unit/`: Vitest; `tests/e2e/`: Playwright with labelled test data
+- `.github/workflows/deploy.yml`: test, build and deploy to GitHub Pages
 
 ## Steps
 - [x] Research (RESEARCH.md)
 - [x] Plan (this file)
-- [ ] Core: look up by barcode or search, show spoons for serving and pack
-- [ ] Scan with camera and from a photo
-- [ ] Type from label (missing products), validation
-- [ ] Compare two products
-- [ ] Share card picture
-- [ ] Today's spoons, recent list, guess-first game
-- [ ] Offline (service worker), install
-- [ ] Design polish, dark mode, small screens
-- [ ] Tests: unit + browser (offline, not found, wrong input, small phone)
-- [ ] README
-- [ ] Live demo on GitHub Pages
+- [x] Core: look up by barcode or search, show spoons for serving and pack
+- [x] Scan with camera and from a photo
+- [x] Type from label (missing products), validation
+- [x] Compare two products
+- [x] Share card picture
+- [x] Today's spoons, recent list, guess-first game
+- [x] Offline (service worker), install
+- [x] Design polish, dark mode, small screens
+- [x] Tests: unit + browser (offline, not found, wrong input, small phone)
+- [x] README
+- [x] Move to React + TypeScript + Vite, Dexie, Workbox, GitHub Actions
+- [x] Live demo on GitHub Pages: https://dhayanithi-545.github.io/SugarSpoon/
 
 ## Next up
-Core feature.
+v1 is done and live. Next: test on real phones (older iPhones, low-end Android), Hindi labels, and in-app adding to Open Food Facts with the user's own login.
