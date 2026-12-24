@@ -13,10 +13,10 @@
   --color-rule: oklch(82% 0.042 82);
   --color-accent: oklch(54.5% 0.215 33); --color-accent-deep: oklch(46% 0.19 31); --color-accent-ink: oklch(97% 0.022 94); --color-focus: oklch(46% 0.19 31);
   --color-dot: var(--color-accent); --halftone-size: 12px; --halftone-dot: 3px;
-  --font-display: "Ultra", ui-serif, Georgia, serif; --font-body: "Chivo", ui-sans-serif, sans-serif;
-  --radius-card: 0; --radius-input: 3px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 3px;
-  --shadow-card: none;
-  --tracking-display: 0.005em; --display-weight: 400;
+  --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif; --font-body: "Nunito", ui-rounded, system-ui, sans-serif;
+  --radius-card: 20px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
+  --shadow-card: 0 1px 2px oklch(23% 0.040 38 / 0.06), 0 8px 24px -12px oklch(23% 0.040 38 / 0.22);
+  --tracking-display: -0.005em; --display-weight: 600;
 }
 
 /* Sugar Spoons: the app's own drawn objects, in the theme's one-ink palette */
@@ -34,6 +34,21 @@
   --color-good: oklch(46% 0.11 150);
   --color-ns-a: oklch(45% 0.13 150); --color-ns-b: oklch(74% 0.15 135); --color-ns-c: oklch(84% 0.15 92);
   --color-ns-d: oklch(74% 0.15 60); --color-ns-e: oklch(50% 0.19 33);
+  /* real teaspoon steel and granulated sugar */
+  --color-steel-1: oklch(50% 0.012 250);
+  --color-steel-2: oklch(76% 0.010 250);
+  --color-steel-3: oklch(94% 0.006 250);
+  --color-steel-shine: oklch(99% 0.004 250);
+  --color-bowl-1: oklch(88% 0.008 250);
+  --color-bowl-2: oklch(66% 0.012 250);
+  --color-bowl-3: oklch(40% 0.014 250);
+  --color-sugar-1: oklch(99.4% 0.004 95);
+  --color-sugar-2: oklch(96.5% 0.018 92);
+  --color-sugar-3: oklch(87% 0.034 86);
+  --color-facet: oklch(99.4% 0.004 95 / 0.95);
+  --color-facet-shade: oklch(78% 0.03 80 / 0.5);
+  --color-spoon-shadow: oklch(8% 0.02 40 / 0.5);
+  --color-well-glow: oklch(34% 0.045 40);
   --color-camera: oklch(12% 0.01 40);
   --color-camera-shade: oklch(12% 0.01 40 / 0.6);
   --color-on-camera: oklch(97% 0.015 94);
