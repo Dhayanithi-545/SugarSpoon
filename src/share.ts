@@ -6,20 +6,22 @@ export const APP_URL = 'dhayanithi-545.github.io/SugarSpoon';
 
 const W = 1080;
 const H = 1350;
+// Halftone print colours (the app's tokens, as canvas needs plain values)
 const C = {
-  paper: '#FBF5EC',
-  ink: '#2B1D14',
-  soft: '#6E5A4B',
-  tray: '#23304F',
-  trayEdge: '#1A2440',
-  metal: '#9AA6B8',
-  metalDark: '#7C899D',
-  bowl: '#3A4766',
-  jam: '#D8432F',
-  sugar: '#FFFFFF',
+  paper: '#F8F0D9',
+  ink: '#2E1D14',
+  soft: '#6A4A38',
+  tray: '#2E1D14',
+  trayEdge: '#2E1D14',
+  metal: '#C9BCA5',
+  metalDark: '#A99B84',
+  bowl: '#4E3A2C',
+  jam: '#D2401F',
+  sugar: '#FFFCF2',
 };
 
-const FONT = 'ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif';
+const FONT = 'Chivo, system-ui, sans-serif';
+const DISPLAY = 'Ultra, Georgia, serif';
 
 /** Draws one teaspoon (seen from above) at x,y with the given height. fill is 0..1. */
 function drawSpoon(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, fill: number) {
@@ -96,13 +98,13 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   // Brand
   drawSpoon(ctx, 80, 64, 70, 1);
   ctx.fillStyle = C.ink;
-  ctx.font = `800 40px ${FONT}`;
+  ctx.font = `400 40px ${DISPLAY}`;
   ctx.textBaseline = 'middle';
   ctx.fillText('Sugar Spoons', 130, 100);
 
   // Product name
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `800 68px ${FONT}`;
+  ctx.font = `400 64px ${DISPLAY}`;
   const nameLines = wrap(ctx, p.name, W - 160, 2);
   let y = 230;
   for (const l of nameLines) {
@@ -129,8 +131,21 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   const trayY = Math.max(y + 30, 380);
   const trayH = 560;
   ctx.fillStyle = C.tray;
-  roundRect(ctx, 60, trayY, W - 120, trayH, 44);
+  roundRect(ctx, 60, trayY, W - 120, trayH, 0);
   ctx.fill();
+  // halftone dots fading in from the right edge of the well
+  ctx.save();
+  for (let dx = 0; dx < 260; dx += 18) {
+    for (let dy = 12; dy < trayH - 6; dy += 18) {
+      const r = 4.2 * (dx / 260);
+      if (r < 0.6) continue;
+      ctx.fillStyle = C.jam;
+      ctx.beginPath();
+      ctx.arc(W - 320 + dx, trayY + dy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 
   const shown = Math.min(Math.ceil(spoons - 1e-9), 40);
   const perRow = shown <= 5 ? Math.max(shown, 1) : shown <= 12 ? 6 : shown <= 24 ? 8 : 10;
@@ -152,7 +167,7 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
     drawSpoon(ctx, W / 2 - 55, trayY + 120, 300, 0);
   }
   if (Math.ceil(spoons) > 40) {
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = C.sugar;
     ctx.font = `700 34px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText(`+${Math.ceil(spoons) - 40} more spoons`, W / 2, trayY + trayH - 24);
@@ -162,7 +177,7 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   // Big words
   let ty = trayY + trayH + 110;
   ctx.fillStyle = C.ink;
-  ctx.font = `800 84px ${FONT}`;
+  ctx.font = `400 76px ${DISPLAY}`;
   const words = spoonWords(grams).text;
   ctx.fillText(words === 'No sugar' ? 'No sugar' : `${words} of sugar`, 80, ty, W - 160);
   ty += 56;
@@ -184,10 +199,15 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   ctx.textAlign = 'left';
 }
 
-export function cardBlob(p: Product): Promise<Blob> {
+export async function cardBlob(p: Product): Promise<Blob> {
+  try {
+    await Promise.all([document.fonts.load(`400 64px ${DISPLAY}`), document.fonts.load(`700 34px ${FONT}`)]);
+  } catch {
+    // draw with the fallback faces
+  }
   const canvas = document.createElement('canvas');
   drawCard(canvas, p);
-  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('No picture'))), 'image/png'));
+  return await new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('No picture'))), 'image/png'));
 }
 
 export function fileName(p: Product) {

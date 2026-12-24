@@ -75,7 +75,7 @@ export function App() {
           {nav('compare', 'Compare')}
         </nav>
       </header>
-      {!online && <p className="offline-bar" role="status">You're offline. Saved products still work.</p>}
+      {!online && <p className="offline-bar" role="status">You’re offline. Saved products still work.</p>}
       <main id="main" ref={mainRef} tabIndex={-1} key={scanning ? '/' : route.path} className="screen">
         <Screen route={under} />
       </main>
@@ -84,7 +84,8 @@ export function App() {
           Data: <a href="https://openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (
           <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a>)
         </p>
-        <p>Facts, not medical advice. · <a href="#/about">About</a></p>
+        <p>Facts, not medical advice.</p>
+        <p><a href="#/about">About Sugar Spoons</a></p>
       </footer>
       {scanning && <Scanner params={route.params} />}
     </ToastProvider>

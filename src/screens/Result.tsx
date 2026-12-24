@@ -81,10 +81,11 @@ function ProductView({ product: p, staleFrom }: { product: Product; staleFrom?: 
         <div className="grow">
           <h1 tabIndex={-1}>{p.name}</h1>
           <p className="prod-sub">
-            {[p.brand, p.packQty ? formatSize(p.packQty, p.unit) : p.quantityText].filter(Boolean).join(' · ')}
+            {p.brand && <span>{p.brand}</span>}
+            {(p.packQty || p.quantityText) && <span>{p.packQty ? formatSize(p.packQty, p.unit) : p.quantityText} pack</span>}
           </p>
           <div className="badges">
-            {p.source === 'mine' && <span className="badge badge-warn">Typed by you — not checked</span>}
+            {p.source === 'mine' && <span className="badge badge-warn">Typed by you, not checked</span>}
             {staleFrom && <span className="badge">Saved copy from {formatDate(staleFrom)}</span>}
             {p.prepared && <span className="badge">Values are for the food as prepared</span>}
           </div>
@@ -97,6 +98,7 @@ function ProductView({ product: p, staleFrom }: { product: Product; staleFrom?: 
         <GuessGame p={p} onReveal={(g) => { setGuess(g); setRevealed(true); }} />
       ) : (
         <>
+          <div className="result-main">
           {guess !== null && <GuessResult guess={guess} grams={(p.packSugar ?? p.servingSugar) as number} pack={p.packSugar !== null} />}
           <div className="amounts">
             <Amount
@@ -118,6 +120,8 @@ function ProductView({ product: p, staleFrom }: { product: Product; staleFrom?: 
             <Amount title={`In 100 ${p.unit}`} size="" grams={p.per100} missing="" />
           )}
           <SpoonKey />
+          </div>
+          <div className="result-side">
           <AddedSugar p={p} />
           <p className="scale">
             <strong>For scale:</strong> the WHO suggests adults ideally have under about 6 spoons (25 g) of{' '}
@@ -128,6 +132,7 @@ function ProductView({ product: p, staleFrom }: { product: Product; staleFrom?: 
           </p>
           <OffScores p={p} />
           <Actions p={p} />
+          </div>
         </>
       )}
 
@@ -155,7 +160,7 @@ function Amount({ title, size, grams, missing, big, delay = 0 }: {
     <section className={`amount${big ? ' amount-big' : ''}`} style={{ '--delay': delay } as CSSProperties}>
       <h2 className="amount-title">
         {title}
-        {size && <span className="amount-size"> · {size}</span>}
+        {size && <span className="amount-size">{size}</span>}
       </h2>
       {grams === null ? (
         <p className="amount-missing">{missing}</p>
@@ -163,12 +168,25 @@ function Amount({ title, size, grams, missing, big, delay = 0 }: {
         <>
           <SpoonRow grams={grams} label={`${words.text}, ${formatGrams(grams)} of sugar`} />
           <p className="amount-words">
-            <span className="words">{words.text}</span>{' '}
+            <BigWords text={words.text} />{' '}
             <span className="grams">({formatGrams(grams)} sugar)</span>
           </p>
         </>
       )}
     </section>
+  );
+}
+
+/** "About 3 spoons" with the number printed big; reads the same to screen readers and tests. */
+export function BigWords({ text }: { text: string }) {
+  const m = /^(About )(\S+)( spoons?)$/.exec(text);
+  if (!m) return <span className="words">{text}</span>;
+  return (
+    <span className="words">
+      {m[1]}
+      <span className="words-num">{m[2]}</span>
+      {m[3]}
+    </span>
   );
 }
 
@@ -205,7 +223,7 @@ function AddedSugar({ p }: { p: Product }) {
         {added === null ? 'unknown' : added === 0 ? 'none' : `${spoonWords(added).text.replace('About', 'about')} ${per} (${formatGrams(added)})`}
       </p>
       <details>
-        <summary>What's the difference?</summary>
+        <summary>What’s the difference?</summary>
         <p>
           <strong>Total sugar</strong> (the spoons above) includes sugar that is naturally in milk or fruit.{' '}
           <strong>Added sugar</strong> is sugar the maker puts in. Many packs only show total sugar, so we never
@@ -357,7 +375,7 @@ function GuessResult({ guess, grams, pack }: { guess: number; grams: number; pac
   const close = Math.abs(real - guess) <= 0.5;
   return (
     <p className={`guess-result${close ? ' close' : ''}`} role="status">
-      You guessed {guess >= 20 ? '20+' : guess} — it's {formatHalf(real)} {pack ? 'for the whole pack' : 'per serving'}.
+      You guessed {guess >= 20 ? '20+' : guess}, and it’s {formatHalf(real)} {pack ? 'for the whole pack' : 'per serving'}.
       {close ? ' Spot on!' : guess < real ? ' More than you thought!' : ' Less than you thought.'}
     </p>
   );

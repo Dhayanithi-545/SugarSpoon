@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(96.2% 0.032 94); --color-paper-2: oklch(92.6% 0.046 92); --color-paper-3: oklch(87.5% 0.058 90);
+  --color-ink: oklch(23% 0.040 38); --color-ink-2: oklch(33% 0.045 40); --color-muted: oklch(44% 0.048 44);
+  --color-rule: oklch(82% 0.042 82);
+  --color-accent: oklch(54.5% 0.215 33); --color-accent-deep: oklch(46% 0.19 31); --color-accent-ink: oklch(97% 0.022 94); --color-focus: oklch(46% 0.19 31);
+  --color-dot: var(--color-accent); --halftone-size: 12px; --halftone-dot: 3px;
+  --font-display: "Ultra", ui-serif, Georgia, serif; --font-body: "Chivo", ui-sans-serif, sans-serif;
+  --radius-card: 0; --radius-input: 3px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 3px;
+  --shadow-card: none;
+  --tracking-display: 0.005em; --display-weight: 400;
+}
+
+/* Sugar Spoons: the app's own drawn objects, in the theme's one-ink palette */
+:root {
+  --color-well: oklch(23% 0.040 38);          /* the ink well the spoons sit in */
+  --color-well-2: oklch(29% 0.045 40);
+  --color-metal: oklch(78% 0.018 75);         /* warm spoon steel */
+  --color-metal-hi: oklch(92% 0.015 85);
+  --color-bowl: oklch(37% 0.035 45);
+  --color-sugar: oklch(98.6% 0.012 94);       /* sugar, a warm white, never pure */
+  --color-grain: oklch(62% 0.03 60 / 0.35);
+  --color-check-bg: oklch(90% 0.09 85);       /* "please check" marks */
+  --color-check-ink: oklch(34% 0.07 60);
+  --color-check-edge: oklch(64% 0.13 70);
+  --color-good: oklch(46% 0.11 150);
+  --color-ns-a: oklch(45% 0.13 150); --color-ns-b: oklch(74% 0.15 135); --color-ns-c: oklch(84% 0.15 92);
+  --color-ns-d: oklch(74% 0.15 60); --color-ns-e: oklch(50% 0.19 33);
+  --color-camera: oklch(12% 0.01 40);
+  --color-camera-shade: oklch(12% 0.01 40 / 0.6);
+  --color-on-camera: oklch(97% 0.015 94);
+  --color-on-camera-soft: oklch(97% 0.015 94 / 0.18);
+  --shell: 72rem;                              /* the app's container cap */
+  --measure: 40rem;                            /* one phone-like column */
+  --tap: 48px;
+  --control: 48px;
+  --control-l: 52px;
+}
+
+/* Dark stock: the same ink and spot, printed on a dark board */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: oklch(19% 0.016 50); --color-paper-2: oklch(24% 0.02 50); --color-paper-3: oklch(30% 0.024 50);
+    --color-ink: oklch(95% 0.03 92); --color-ink-2: oklch(88% 0.03 90); --color-muted: oklch(76% 0.035 80);
+    --color-rule: oklch(40% 0.03 60);
+    --color-accent: oklch(66% 0.19 35); --color-accent-deep: oklch(74% 0.16 40); --color-accent-ink: oklch(17% 0.03 40);
+    --color-focus: oklch(78% 0.15 60);
+    --color-well: oklch(13% 0.014 45); --color-well-2: oklch(18% 0.02 45);
+    --color-bowl: oklch(30% 0.03 45);
+    --color-check-bg: oklch(34% 0.07 70); --color-check-ink: oklch(92% 0.08 85); --color-check-edge: oklch(70% 0.13 75);
+    --color-good: oklch(70% 0.12 150);
+  }
+}

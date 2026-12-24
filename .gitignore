@@ -5,3 +5,7 @@ test-results/
 playwright-report/
 .env
 *.log
+.hallmark/before/
+.hallmark/shots/
+.hallmark/before.json
+.hallmark/salt

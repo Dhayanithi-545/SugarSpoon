@@ -40,7 +40,7 @@ export function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <div className="hero-art" aria-hidden="true">
+        <div className="hero-art halftone" aria-hidden="true">
           <Spoon fill={1} index={0} />
           <Spoon fill={1} index={1} />
           <Spoon fill={0.5} index={2} />
@@ -66,6 +66,7 @@ export function Home() {
         />
       </section>
 
+      <div className="home-side">
       <section className="card">
         <SearchBox onPick={(code) => go(productLink(code))} />
       </section>
@@ -75,7 +76,6 @@ export function Home() {
         <span className="today-mini-value">
           {!ready ? '…' : todayGrams > 0 ? spoonWords(todayGrams).text : 'Nothing logged yet'}
         </span>
-        <span className="li-go" aria-hidden="true">›</span>
       </a>
 
       <section className="card">
@@ -87,7 +87,7 @@ export function Home() {
             <div className="empty-art" aria-hidden="true">
               <Spoon fill={0} animate={false} />
             </div>
-            <p>Products you look at will show here, and they'll open even without internet.</p>
+            <p>Products you look at will show here, and they’ll open even without internet.</p>
           </div>
         )}
       </section>
@@ -95,6 +95,7 @@ export function Home() {
       <section className="card">
         <GuessSwitch />
       </section>
+      </div>
     </div>
   );
 }

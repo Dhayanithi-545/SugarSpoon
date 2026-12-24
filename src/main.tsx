@@ -1,6 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import '@fontsource/ultra/latin-400.css';
+import '@fontsource/chivo/latin-400.css';
+import '@fontsource/chivo/latin-500.css';
+import '@fontsource/chivo/latin-700.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(

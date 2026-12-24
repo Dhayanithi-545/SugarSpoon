@@ -75,7 +75,7 @@ export function AddLabel({ params }: { params: URLSearchParams }) {
   }
 
   const aiTag = (k: ReadField) =>
-    aiFields.has(k) ? <span className="ai-tag" id={`f-${k}-ai`}>Read by AI — please check</span> : null;
+    aiFields.has(k) ? <span className="ai-tag" id={`f-${k}-ai`}>Read by AI: please check</span> : null;
 
   const field = (k: ManualField, label: string, hint: string, props: Record<string, unknown> = {}) => {
     const ai = aiFields.has(k as ReadField);
@@ -104,14 +104,14 @@ export function AddLabel({ params }: { params: URLSearchParams }) {
     <div className="add">
       <h1 tabIndex={-1}>{editId ? 'Edit your numbers' : 'Type it from the label'}</h1>
       <p className="lead">
-        Find the nutrition table on the pack. We'll work out the spoons. This is saved <strong>only on this phone</strong> and
-        marked "not checked" — kept private so a typing mistake can't mislead anyone.
+        Find the nutrition table on the pack. We’ll work out the spoons. This is saved <strong>only on this phone</strong> and
+        marked “not checked”: kept private so a typing mistake can’t mislead anyone.
       </p>
       {!editId && <LabelPhotoButton onRead={applyReading} className="btn btn-ink btn-wide" />}
       {aiInfo && (
         <div className="ai-summary" id="ai-summary" tabIndex={-1} role="status">
           <p>
-            <strong>We filled in what we could read.</strong> The numbers marked “Read by AI” can be wrong — please check
+            <strong>We filled in what we could read.</strong> The numbers marked “Read by AI” can be wrong, so please check
             each one against the label.
             {aiInfo.confidence && ` ${CONFIDENCE_TEXT[aiInfo.confidence]}`}
           </p>

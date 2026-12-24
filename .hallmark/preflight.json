@@ -1,0 +1,44 @@
+{
+  "project": "Sugar Spoons",
+  "date": "2026-12-24",
+  "verb": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "framework": "Vite 8 + React 19 + TypeScript (package.json); hash routes in src/hooks.tsx:15-40",
+  "design_md": null,
+  "brand": "none chosen: no logo file, no brand face; the spoon mark in src/App.tsx:68-74 and public/icon.svg is the app's own and is kept as a shape; colours were project defaults (src/styles.css:5-23)",
+  "fonts": "system stacks only (src/styles.css:21-22); no font files",
+  "motion": "CSS only, spoon pour keyframes src/styles.css (fill-up, drop); reduced-motion block at the end",
+  "screens": [
+    { "route": "#/", "file": "src/screens/Home.tsx", "kind": "app screen" },
+    { "route": "#/p/{code}", "file": "src/screens/Result.tsx", "kind": "app screen (signature: the spoon tray)" },
+    { "route": "#/scan", "file": "src/screens/Scanner.tsx", "kind": "app screen, full-screen camera" },
+    { "route": "#/add", "file": "src/screens/AddLabel.tsx", "kind": "app screen, form" },
+    { "route": "#/compare", "file": "src/screens/Compare.tsx", "kind": "app screen" },
+    { "route": "#/today", "file": "src/screens/Today.tsx", "kind": "app screen" },
+    { "route": "#/about", "file": "src/screens/About.tsx", "kind": "app screen, settings + reading" }
+  ],
+  "preserved": [
+    "every route, link, handler, form field, id and aria hook the e2e tests read (tests/e2e/*.spec.ts)",
+    "all copy and all data (live Open Food Facts; no invented figures)",
+    "the spoon drawing geometry (src/components/Spoon.tsx), the pour idea, dark mode, reduced motion, CSP"
+  ],
+  "introduced": [
+    "Halftone theme tokens (cream stock, brown-black ink, one vermilion spot) in src/tokens.css",
+    "self-hosted Ultra + Chivo (latin subset via @fontsource) so the app stays offline-first with no font CDN",
+    "ink wells with 3px rules in place of rounded cards and soft shadows",
+    "a phone-first layout with a capped container, safe-area insets and landscape handling"
+  ],
+  "material": {
+    "real": "the app's own screens, live Open Food Facts products, the WHO and ICMR-NIN citations",
+    "pictures": "OFF front photos (CC BY-SA) on the result screen only",
+    "absent": "logos, testimonials, usage numbers"
+  },
+  "answers": {
+    "material": "the real app's own screens and real OFF data",
+    "audience": "Indian families incl. children and grandparents; low-end Android on slow data",
+    "use": "scan a packet and understand its sugar in under 10 seconds",
+    "tone": "playful, warm, kitchen-like, confident"
+  },
+  "signals": { "inspo_mcp": false, "together_api_key": false }
+}

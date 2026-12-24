@@ -18,11 +18,11 @@ test('barcode lookup shows serving and pack spoons in plain words', async ({ pag
 
   await expect(page.getByRole('heading', { level: 1, name: 'TEST Parle-G Biscuit' })).toBeVisible();
   const serving = page.locator('.amount', { hasText: 'One serving' });
-  await expect(serving).toContainText('One serving · 15 g');
+  await expect(serving.locator('.amount-title')).toHaveText('One serving15 g');
   await expect(serving).toContainText('About 1 spoon');
   await expect(serving).toContainText('(3.8 g sugar)');
   const pack = page.locator('.amount', { hasText: 'Whole pack' });
-  await expect(pack).toContainText('Whole pack · 45 g');
+  await expect(pack.locator('.amount-title')).toHaveText('Whole pack45 g');
   await expect(pack).toContainText('About 3 spoons');
   await expect(pack.locator('.spoon')).toHaveCount(3);
   await expect(page.getByText('1 spoon = 4 g of sugar').first()).toBeVisible();
@@ -33,7 +33,8 @@ test('barcode lookup shows serving and pack spoons in plain words', async ({ pag
 
   // Drinks are shown per bottle in ml, with no serving size guessed
   await page.goto(`./#/p/${CODES.drink}`);
-  await expect(page.locator('.amount', { hasText: 'Whole bottle · 300 ml' })).toContainText('About 10 spoons');
+  await expect(page.locator('.amount', { hasText: 'Whole bottle' }).locator('.amount-title')).toHaveText('Whole bottle300 ml');
+  await expect(page.locator('.amount', { hasText: 'Whole bottle' })).toContainText('About 10 spoons');
   await expect(page.locator('.amount', { hasText: 'One serving' })).toContainText('Serving size not given');
   await expect(page.getByText('Added sugar: unknown')).toBeVisible();
 
@@ -47,7 +48,7 @@ test('search by name lists results', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Or type a name or barcode number').fill('mango');
   await page.getByRole('button', { name: 'Find' }).click();
-  await expect(page.getByRole('button', { name: /TEST Parle-G Biscuit/ })).toContainText('Parle · 45gm');
+  await expect(page.getByRole('button', { name: /TEST Parle-G Biscuit/ })).toContainText('Parle45gm');
   await page.getByRole('button', { name: /TEST Mango Drink/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'TEST Mango Drink' })).toBeVisible();
 });
@@ -74,7 +75,7 @@ test('not found leads to typing from the label, saved with a badge', async ({ pa
   await page.getByRole('button', { name: 'Save and show spoons' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Home Test Laddoo' })).toBeVisible();
-  await expect(page.getByText('Typed by you — not checked')).toBeVisible();
+  await expect(page.getByText('Typed by you, not checked')).toBeVisible();
   await expect(page.locator('.amount', { hasText: 'Whole pack' })).toContainText('About 7½ spoons');
   await expect(page.getByRole('button', { name: 'Share picture' })).toHaveCount(0);
 
@@ -82,7 +83,7 @@ test('not found leads to typing from the label, saved with a badge', async ({ pa
   await page.goto('./');
   await findByNumber(page, CODES.missing);
   await expect(page.getByRole('heading', { level: 1, name: 'Home Test Laddoo' })).toBeVisible();
-  await expect(page.getByText('Typed by you — not checked')).toBeVisible();
+  await expect(page.getByText('Typed by you, not checked')).toBeVisible();
 });
 
 test('a typed number that is not a real barcode is explained', async ({ page }) => {
@@ -101,7 +102,7 @@ test('offline: saved products still show, new ones explain why not', async ({ pa
 
   await context.setOffline(true);
   await page.goto('./#/');
-  await expect(page.getByText("You're offline. Saved products still work.")).toBeVisible();
+  await expect(page.getByText('You’re offline. Saved products still work.')).toBeVisible();
   await page.getByRole('button', { name: /TEST Parle-G Biscuit/ }).click();
   await expect(page.locator('.amount', { hasText: 'Whole pack' })).toContainText('About 3 spoons');
 
@@ -152,7 +153,7 @@ test('guess first game asks before showing', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Guess first!' })).toBeVisible();
   await page.getByLabel(/How many spoons/).fill('2');
   await page.getByRole('button', { name: 'Show me' }).click();
-  await expect(page.locator('.guess-result')).toContainText("You guessed 2 — it's 3");
+  await expect(page.locator('.guess-result')).toContainText('You guessed 2, and it’s 3');
   await expect(page.locator('.amount', { hasText: 'Whole pack' })).toContainText('About 3 spoons');
 });
 

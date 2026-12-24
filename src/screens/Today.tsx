@@ -2,6 +2,7 @@ import { store, type LogEntry } from '../db';
 import { productLink, useSaved } from '../hooks';
 import { SPOON_G, WHO_SPOONS, dayKey, formatGrams, formatHalf, lastDays, spoonWords } from '../sugar';
 import { Spoon, SpoonRow } from '../components/Spoon';
+import { BigWords } from './Result';
 
 const WHO_URL = 'https://www.who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children';
 
@@ -16,7 +17,7 @@ export function Today() {
 
   return (
     <div className="today">
-      <h1 tabIndex={-1}>Today's spoons</h1>
+      <h1 tabIndex={-1}>Today’s spoons</h1>
       {!ready ? null : todays.length === 0 ? (
         <section className="card empty">
           <div className="empty-art" aria-hidden="true">
@@ -32,7 +33,7 @@ export function Today() {
             <h2 className="amount-title">Total today</h2>
             <SpoonRow grams={total} markAt={WHO_SPOONS} label={`${spoonWords(total).text} of sugar today, ${formatGrams(total)}`} />
             <p className="amount-words">
-              <span className="words">{spoonWords(total).text}</span> <span className="grams">({formatGrams(total)} sugar)</span>
+              <BigWords text={spoonWords(total).text} /> <span className="grams">({formatGrams(total)} sugar)</span>
             </p>
             <p className="who-legend">
               <span className="who-swatch" aria-hidden="true" />
@@ -54,7 +55,7 @@ export function Today() {
                   <a className="li-main" href={productLink(e.productId)}>
                     <span className="li-name">{e.name}</span>
                     <span className="li-sub">
-                      {e.kind === 'pack' ? 'Whole pack' : '1 serving'} · {spoonWords(e.grams).text} ({formatGrams(e.grams)})
+                      {e.kind === 'pack' ? 'Whole pack' : '1 serving'}, {spoonWords(e.grams).text.toLowerCase()} ({formatGrams(e.grams)})
                     </span>
                   </a>
                   <button type="button" className="icon-btn" aria-label={`Delete ${e.name}`} onClick={() => e.id && store.deleteLog(e.id)}>

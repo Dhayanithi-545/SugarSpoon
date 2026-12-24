@@ -48,7 +48,7 @@ test('photo of the label prefills the form, marked for checking, and needs confi
   await expect(page.getByLabel('Sugar per 100 g', { exact: true })).toHaveValue('30');
   await expect(page.getByLabel('Whole pack in g (optional)')).toHaveValue('200');
   await expect(page.getByLabel('Added sugar per 100 g (optional)')).toHaveValue('');
-  await expect(page.getByText('Read by AI — please check')).toHaveCount(5);
+  await expect(page.getByText('Read by AI: please check')).toHaveCount(5);
   await expect(page.getByText('Note from the reader: Added sugar not shown on label.')).toBeVisible();
 
   // The request: compressed photo as a JPEG data URL with the publishable key
@@ -63,12 +63,12 @@ test('photo of the label prefills the form, marked for checking, and needs confi
   await expect(page.getByText('Please check the numbers against the label, then tick this box.')).toBeVisible();
   // Editing a field removes its AI mark
   await page.getByLabel('Sugar per 100 g', { exact: true }).fill('32');
-  await expect(page.getByText('Read by AI — please check')).toHaveCount(4);
+  await expect(page.getByText('Read by AI: please check')).toHaveCount(4);
   await page.getByLabel('I checked these numbers against the label').check();
   await page.getByRole('button', { name: 'Save and show spoons' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'TEST Coconut Laddoo' })).toBeVisible();
-  await expect(page.getByText('Typed by you — not checked')).toBeVisible();
+  await expect(page.getByText('Typed by you, not checked')).toBeVisible();
   await expect(page.locator('.amount', { hasText: 'Whole pack' })).toContainText('About 16 spoons');
 });
 
@@ -117,7 +117,7 @@ test('own Groq key: saved on the phone and used when the app reader is down', as
   });
 
   await page.goto('./#/about');
-  const keyBox = page.getByLabel('Groq API key — kept on this phone only');
+  const keyBox = page.getByLabel('Groq API key, kept on this phone only');
   await keyBox.fill('not-a-key');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText("That doesn't look like a Groq key.")).toBeVisible();
@@ -138,5 +138,5 @@ test('own Groq key: saved on the phone and used when the app reader is down', as
   // Removing the key works
   await page.goto('./#/about');
   await page.getByRole('button', { name: 'Remove key' }).click();
-  await expect(page.getByLabel('Groq API key — kept on this phone only')).toBeVisible();
+  await expect(page.getByLabel('Groq API key, kept on this phone only')).toBeVisible();
 });

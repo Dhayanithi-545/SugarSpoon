@@ -91,9 +91,11 @@ export function SearchBox({ onPick, label = 'Or type a name or barcode number', 
               <button type="button" className="list-item" onClick={() => onPick(h.code)}>
                 <span className="li-main">
                   <span className="li-name">{h.name}</span>
-                  <span className="li-sub">{[h.brand, h.quantity].filter(Boolean).join(' · ')}</span>
+                  <span className="li-sub">
+                    {h.brand && <span>{h.brand}</span>}
+                    {h.quantity && <span>{h.quantity}</span>}
+                  </span>
                 </span>
-                <span className="li-go" aria-hidden="true">›</span>
               </button>
             </li>
           ))}
@@ -128,10 +130,9 @@ export function RecentList({ items, onPick }: { items: RecentEntry[]; onPick: (i
                 <span className="li-name">{r.name}</span>
                 <span className="li-sub">
                   {g === null ? 'Sugar unknown' : `${spoonWords(g).text} ${r.packSugar !== null ? 'per pack' : 'per serving'}`}
-                  {r.source === 'mine' ? ' · typed by you' : ''}
+                  {r.source === 'mine' && <span>typed by you</span>}
                 </span>
               </span>
-              <span className="li-go" aria-hidden="true">›</span>
             </button>
           </li>
         );

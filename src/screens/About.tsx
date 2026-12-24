@@ -27,7 +27,7 @@ export function About() {
       <h2>Total sugar and added sugar</h2>
       <p>
         Labels always show <strong>total sugar</strong>. That includes sugar that is naturally in milk and fruit.{' '}
-        <strong>Added sugar</strong> is put in by the maker. Many packs don't show it, so when it's missing we say “unknown” and
+        <strong>Added sugar</strong> is put in by the maker. Many packs don’t show it, so when it's missing we say “unknown” and
         never guess.
       </p>
 
@@ -42,14 +42,14 @@ export function About() {
         <a href="https://nin.res.in/downloads/DGI_Booklet_English_CMYK.pdf" {...ext}>ICMR-NIN, 2024</a>
       </p>
       <p>
-        These limits are for free sugars, but labels show total sugar. So we never say “% of your limit” — we just show the
+        These limits are for free sugars, but labels show total sugar. So we never say “% of your limit”; we just show the
         spoons and the 6-spoon line for scale.
       </p>
 
       <h2>Missing or wrong products</h2>
       <p>
         Many Indian products are not on Open Food Facts yet. You can type the numbers from the label. They are saved only on
-        your phone and marked “Typed by you — not checked”, so a typing slip can't mislead anyone else. To help everyone, add
+        your phone and marked “Typed by you, not checked”, so a typing slip can't mislead anyone else. To help everyone, add
         the product on Open Food Facts (it needs a free account). If a number looks wrong, use “Fix it on Open Food Facts”.
         Their volunteers and moderators check changes.
       </p>
@@ -57,7 +57,7 @@ export function About() {
       <h2>Privacy</h2>
       <p>
         No accounts, no ads, no tracking. Everything you scan, log or type stays on this phone. What leaves it: the barcode
-        number or search words, sent to Open Food Facts to look the product up — and, only if you use “Read the label with a
+        number or search words, sent to Open Food Facts to look the product up; and, only if you use “Read the label with a
         photo”, that photo, sent to an AI label reader (ours, or Groq directly if you saved your own key) to find the numbers. You always check those numbers before
         saving.
       </p>

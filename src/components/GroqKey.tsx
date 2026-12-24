@@ -38,7 +38,7 @@ export function GroqKeyField() {
       {saved ? (
         <div className="key-saved">
           <p>
-            <strong>Key saved</strong> (ends in …{saved.slice(-4)}) — kept on this phone only.
+            <strong>Key saved</strong> (ends in …{saved.slice(-4)}), kept on this phone only.
           </p>
           <button type="button" className="btn btn-ghost" onClick={() => setOwnKey('').then(() => toast('Key removed'))}>
             Remove key
@@ -46,7 +46,7 @@ export function GroqKeyField() {
         </div>
       ) : (
         <form onSubmit={save} noValidate className="key-form">
-          <label htmlFor={id}>Groq API key — kept on this phone only</label>
+          <label htmlFor={id}>Groq API key, kept on this phone only</label>
           <div className="search-row">
             <input
               id={id}

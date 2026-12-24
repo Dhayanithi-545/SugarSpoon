@@ -73,8 +73,11 @@ function SlotView({ slot, label, state, params, onPick, other }: {
       <section className="slot card filled">
         <p className="slot-label">{label}</p>
         <p className="slot-name">{p.name}</p>
-        <p className="slot-sub">{[p.brand, p.packQty ? formatSize(p.packQty, p.unit) : ''].filter(Boolean).join(' · ')}</p>
-        {p.source === 'mine' && <span className="badge badge-warn">Typed by you — not checked</span>}
+        <p className="slot-sub">
+          {p.brand && <span>{p.brand}</span>}
+          {p.packQty ? <span>{formatSize(p.packQty, p.unit)} pack</span> : null}
+        </p>
+        {p.source === 'mine' && <span className="badge badge-warn">Typed by you, not checked</span>}
         <button type="button" className="text-link" onClick={() => onPick(null)}>Change</button>
       </section>
     );
@@ -115,13 +118,13 @@ function Side({ a, b }: { a: Product; b: Product }) {
       )}
       <h2>Per 100 {unitsDiffer ? 'g or ml' : a.unit} <span className="muted">(fair compare)</span></h2>
       <div className="pair">
-        <Col p={a} grams={a.per100} what={`per 100 ${a.unit}`} />
-        <Col p={b} grams={b.per100} what={`per 100 ${b.unit}`} />
+        <Col p={a} grams={a.per100} what={`in 100 ${a.unit}`} />
+        <Col p={b} grams={b.per100} what={`in 100 ${b.unit}`} />
       </div>
       <h2>Whole pack <span className="muted">(what you actually eat)</span></h2>
       <div className="pair">
-        <Col p={a} grams={a.packSugar} what={a.packQty ? formatSize(a.packQty, a.unit) : ''} missing="Pack size not given" />
-        <Col p={b} grams={b.packSugar} what={b.packQty ? formatSize(b.packQty, b.unit) : ''} missing="Pack size not given" />
+        <Col p={a} grams={a.packSugar} what={a.packQty ? `in ${formatSize(a.packQty, a.unit)}` : ''} missing="Pack size not given" />
+        <Col p={b} grams={b.packSugar} what={b.packQty ? `in ${formatSize(b.packQty, b.unit)}` : ''} missing="Pack size not given" />
       </div>
       <SpoonKey />
     </div>
@@ -138,7 +141,7 @@ function Col({ p, grams, what, missing = 'Sugar unknown' }: { p: Product; grams:
       ) : (
         <>
           <SpoonRow grams={grams} size="small" max={30} label={`${p.name}: ${w.text} ${what}`} />
-          <p className="col-words"><strong>{w.text}</strong> <span className="grams">({formatGrams(grams)}{what ? ` · ${what}` : ''})</span></p>
+          <p className="col-words"><strong>{w.text}</strong> <span className="grams">({formatGrams(grams)}{what ? ` ${what}` : ''})</span></p>
         </>
       )}
     </div>
