@@ -20,39 +20,86 @@ const C = {
   sugar: '#FFFCF2',
 };
 
-const FONT = 'Chivo, system-ui, sans-serif';
-const DISPLAY = 'Ultra, Georgia, serif';
+const FONT = 'Nunito, system-ui, sans-serif';
+const DISPLAY = 'Fredoka, system-ui, sans-serif';
 
-/** Draws one teaspoon (seen from above) at x,y with the given height. fill is 0..1. */
+const BOWL = new Path2D('M20 2.5 C30.5 2.5 35.5 12.5 34.6 25 C33.8 36.5 27.6 45 20 45 C12.4 45 6.2 36.5 5.4 25 C4.5 12.5 9.5 2.5 20 2.5 Z');
+const HANDLE = new Path2D('M17.8 43.5 C18.6 50 18.7 57 18.3 64 C17.9 76 15.8 92 15.2 104 C14.8 112.5 17.2 117.5 20 117.5 C22.8 117.5 25.2 112.5 24.8 104 C24.2 92 22.1 76 21.7 64 C21.3 57 21.4 50 22.2 43.5 Z');
+const INNER = new Path2D('M20 6 C28.3 6 32 14 31.3 25 C30.6 34.6 25.6 41.4 20 41.4 C14.4 41.4 9.4 34.6 8.7 25 C8 14 11.7 6 20 6 Z');
+const HEAP = new Path2D('M20 4.6 C29.4 4.6 33.4 13.6 32.6 25 C31.9 35.4 26.4 42.6 20 42.6 C13.6 42.6 8.1 35.4 7.4 25 C6.6 13.6 10.6 4.6 20 4.6 Z');
+
+/** Draws one steel teaspoon (seen from above, 40 x 120 units) at x,y with the given height. fill is 0..1. */
 function drawSpoon(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, fill: number) {
-  const s = h / 110;
+  const s = h / 120;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  ctx.fillStyle = C.metal;
-  ctx.beginPath();
-  ctx.ellipse(20, 26, 16, 22, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fill(new Path2D('M15 44 C17 62 16 82 14.5 98 Q20 110 25.5 98 C24 82 23 62 25 44 Z'));
-  ctx.fillStyle = C.bowl;
-  ctx.beginPath();
-  ctx.ellipse(20, 26, 13.5, 19.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // soft shadow
+  ctx.save();
+  ctx.translate(1.6, 2.8);
+  ctx.fillStyle = 'rgba(10, 4, 2, 0.5)';
+  ctx.fill(HANDLE);
+  ctx.fill(BOWL);
+  ctx.restore();
+  // steel
+  const steel = ctx.createLinearGradient(5, 0, 35, 5);
+  steel.addColorStop(0, '#6E7783');
+  steel.addColorStop(0.32, '#EEF1F4');
+  steel.addColorStop(0.5, '#B7BEC6');
+  steel.addColorStop(0.78, '#EEF1F4');
+  steel.addColorStop(1, '#6E7783');
+  ctx.fillStyle = steel;
+  ctx.fill(HANDLE);
+  ctx.fill(BOWL);
+  // bowl depth
+  const depth = ctx.createRadialGradient(17, 18, 1, 20, 24, 22);
+  depth.addColorStop(0, '#DADFE4');
+  depth.addColorStop(0.55, '#9BA3AD');
+  depth.addColorStop(1, '#565E69');
+  ctx.fillStyle = depth;
+  ctx.fill(INNER);
   if (fill > 0) {
+    const f = Math.min(1, fill);
+    const sugar = ctx.createRadialGradient(16, 14, 1, 20, 24, 24);
+    sugar.addColorStop(0, '#FFFDF8');
+    sugar.addColorStop(0.6, '#FAF6EC');
+    sugar.addColorStop(1, '#E3DAC6');
     ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(20, 26, 13.5, 19.5, 0, 0, Math.PI * 2);
-    ctx.clip();
-    const top = 45.5 - 39 * Math.min(1, fill);
-    ctx.fillStyle = C.sugar;
-    ctx.fillRect(0, top, 40, 50);
-    // a little grain
-    ctx.fillStyle = 'rgba(35,48,79,0.18)';
-    for (let gy = top + 2; gy < 46; gy += 4) {
-      for (let gx = 8 + ((gy * 7) % 4); gx < 33; gx += 5) ctx.fillRect(gx, gy, 0.9, 0.9);
+    if (f >= 0.98) {
+      ctx.fillStyle = sugar;
+      ctx.fill(HEAP);
+      ctx.clip(HEAP);
+    } else {
+      ctx.clip(INNER);
+      ctx.fillStyle = sugar;
+      ctx.fillRect(0, 41.4 - 35.4 * f, 40, 50);
+    }
+    // crystals: a fixed scatter of tiny facets
+    for (let i = 0; i < 70; i++) {
+      const gx = 8 + ((i * 37) % 25) + ((i * 7) % 3) * 0.4;
+      const gy = 5 + ((i * 53) % 38);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(190, 176, 150, 0.45)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.fillRect(gx, gy, 0.9, 0.9);
     }
     ctx.restore();
+    if (f >= 0.98) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      for (const [sx, sy, r] of [[15, 14, 2.2], [24.5, 22, 1.7]] as const) {
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * 0.28, sy - r * 0.28); ctx.lineTo(sx + r, sy);
+        ctx.lineTo(sx + r * 0.28, sy + r * 0.28); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * 0.28, sy + r * 0.28);
+        ctx.lineTo(sx - r, sy); ctx.lineTo(sx - r * 0.28, sy - r * 0.28); ctx.closePath();
+        ctx.fill();
+      }
+    }
   }
+  // highlights
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(9.2, 15.5); ctx.bezierCurveTo(10.8, 9.2, 14.4, 5.6, 20, 4.6); ctx.stroke();
+  ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.moveTo(16.4, 101); ctx.bezierCurveTo(16.7, 90, 18.2, 76, 18.8, 63); ctx.stroke();
   ctx.restore();
 }
 
@@ -96,15 +143,15 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   ctx.fillRect(0, 0, W, H);
 
   // Brand
-  drawSpoon(ctx, 80, 64, 70, 1);
+  drawSpoon(ctx, 80, 58, 80, 1);
   ctx.fillStyle = C.ink;
-  ctx.font = `400 40px ${DISPLAY}`;
+  ctx.font = `600 42px ${DISPLAY}`;
   ctx.textBaseline = 'middle';
   ctx.fillText('Sugar Spoons', 130, 100);
 
   // Product name
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `400 64px ${DISPLAY}`;
+  ctx.font = `600 66px ${DISPLAY}`;
   const nameLines = wrap(ctx, p.name, W - 160, 2);
   let y = 230;
   for (const l of nameLines) {
@@ -113,7 +160,7 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   }
   ctx.font = `500 36px ${FONT}`;
   ctx.fillStyle = C.soft;
-  const sub = [p.brand, p.packQty ? formatSize(p.packQty, p.unit) : p.quantityText].filter(Boolean).join(' · ');
+  const sub = [p.brand, p.packQty ? formatSize(p.packQty, p.unit) : p.quantityText].filter(Boolean).join(', ');
   if (sub) ctx.fillText(sub, 80, y - 14);
 
   // Which amount to show: the whole pack, else one serving, else 100 g.
@@ -130,28 +177,18 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   // Tray of spoons
   const trayY = Math.max(y + 30, 380);
   const trayH = 560;
-  ctx.fillStyle = C.tray;
-  roundRect(ctx, 60, trayY, W - 120, trayH, 0);
+  const glow = ctx.createRadialGradient(W / 2, trayY, 40, W / 2, trayY + trayH * 0.4, trayH);
+  glow.addColorStop(0, '#4A3023');
+  glow.addColorStop(0.7, C.tray);
+  ctx.fillStyle = glow;
+  roundRect(ctx, 60, trayY, W - 120, trayH, 44);
   ctx.fill();
-  // halftone dots fading in from the right edge of the well
-  ctx.save();
-  for (let dx = 0; dx < 260; dx += 18) {
-    for (let dy = 12; dy < trayH - 6; dy += 18) {
-      const r = 4.2 * (dx / 260);
-      if (r < 0.6) continue;
-      ctx.fillStyle = C.jam;
-      ctx.beginPath();
-      ctx.arc(W - 320 + dx, trayY + dy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
 
   const shown = Math.min(Math.ceil(spoons - 1e-9), 40);
   const perRow = shown <= 5 ? Math.max(shown, 1) : shown <= 12 ? 6 : shown <= 24 ? 8 : 10;
   const rows = Math.max(1, Math.ceil(shown / perRow));
   const spoonH = Math.min(300, (trayH - 80) / rows - 16);
-  const spoonW = (spoonH * 40) / 110;
+  const spoonW = (spoonH * 40) / 120;
   const gap = Math.min(spoonW * 0.6, 40);
   for (let i = 0; i < shown; i++) {
     const r = Math.floor(i / perRow);
@@ -177,13 +214,13 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   // Big words
   let ty = trayY + trayH + 110;
   ctx.fillStyle = C.ink;
-  ctx.font = `400 76px ${DISPLAY}`;
+  ctx.font = `600 80px ${DISPLAY}`;
   const words = spoonWords(grams).text;
   ctx.fillText(words === 'No sugar' ? 'No sugar' : `${words} of sugar`, 80, ty, W - 160);
   ty += 56;
   ctx.font = `500 38px ${FONT}`;
   ctx.fillStyle = C.soft;
-  ctx.fillText(`${what} · ${formatGrams(grams)} sugar`, 80, ty, W - 160);
+  ctx.fillText(`${what}: ${formatGrams(grams)} sugar`, 80, ty, W - 160);
 
   // Key + credit
   ctx.fillStyle = C.jam;
@@ -191,7 +228,7 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
   ctx.fillText('1 spoon = 4 g of sugar', 80, H - 110);
   ctx.fillStyle = C.soft;
   ctx.font = `500 28px ${FONT}`;
-  ctx.fillText('Data: Open Food Facts (ODbL) · Total sugar from the label', 80, H - 64);
+  ctx.fillText('Data: Open Food Facts (ODbL). Total sugar from the label.', 80, H - 64);
   ctx.textAlign = 'right';
   ctx.fillStyle = C.ink;
   ctx.font = `700 30px ${FONT}`;
@@ -201,7 +238,7 @@ export function drawCard(canvas: HTMLCanvasElement, p: Product) {
 
 export async function cardBlob(p: Product): Promise<Blob> {
   try {
-    await Promise.all([document.fonts.load(`400 64px ${DISPLAY}`), document.fonts.load(`700 34px ${FONT}`)]);
+    await Promise.all([document.fonts.load(`600 66px ${DISPLAY}`), document.fonts.load(`700 34px ${FONT}`)]);
   } catch {
     // draw with the fallback faces
   }

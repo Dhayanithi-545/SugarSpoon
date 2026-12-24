@@ -56,5 +56,26 @@ test('spoon detail and a frame of the pour', async ({ browser }) => {
   await expect(bottle).toBeVisible();
   await page.waitForTimeout(650);
   await bottle.screenshot({ path: `${dir}/detail-pour.png` });
+  // The share picture, as people will send it
+  await context.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }));
+  const sharePage = await context.newPage();
+  await mockOff(sharePage);
+  await sharePage.goto(`./#/p/${CODES.biscuit}`);
+  await sharePage.getByRole('button', { name: 'Share picture' }).click();
+  const img = sharePage.getByRole('img', { name: 'Share picture preview' });
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1080);
+  const href = await img.getAttribute('src');
+  const b64 = await sharePage.evaluate(async (u) => {
+    const im = new Image();
+    im.src = u!;
+    await im.decode();
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth;
+    c.height = im.naturalHeight;
+    c.getContext('2d')!.drawImage(im, 0, 0);
+    return c.toDataURL('image/png').split(',')[1];
+  }, href);
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(`${dir}/share-card.png`, Buffer.from(b64, 'base64'));
   await context.close();
 });
